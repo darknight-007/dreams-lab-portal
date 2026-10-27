@@ -2,8 +2,11 @@
 RESTful API views for telemetry data endpoints.
 Handles POST requests for GPSFixRaw, GPSFixEstimated, and LocalPositionOdom.
 """
+import hashlib
+import hmac
 import json
 import traceback
+from functools import wraps
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -18,6 +21,31 @@ from .serializers import (
     LocalPositionOdomSerializer, GPSFixRawSerializer, GPSFixEstimatedSerializer
 )
 from django.db.models import Q
+
+
+def ingest_tokens():
+    """{sha256 hex: publisher name} from TELEMETRY_INGEST_TOKENS ("name:sha256hex,...")."""
+    out = {}
+    for item in (getattr(settings, 'TELEMETRY_INGEST_TOKENS', '') or '').split(','):
+        name, _, digest = item.strip().partition(':')
+        if name and len(digest) == 64 and all(c in '0123456789abcdef' for c in digest):
+            out[digest] = name
+    return out
+
+
+def require_ingest_token(view):
+    """Writes need "Authorization: Bearer <token>" for a configured publisher."""
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        tokens = ingest_tokens()
+        if not tokens:
+            return JsonResponse({'error': 'Telemetry ingest is not configured'}, status=503)
+        auth = request.headers.get('Authorization', '')
+        digest = hashlib.sha256(auth[7:].strip().encode()).hexdigest() if auth.startswith('Bearer ') else ''
+        if not any(hmac.compare_digest(known, digest) for known in tokens):
+            return JsonResponse({'error': 'A valid telemetry token is required'}, status=401)
+        return view(request, *args, **kwargs)
+    return wrapped
 
 
 @csrf_exempt
@@ -44,12 +72,14 @@ def api_info(request):
             'gps_fix_estimated': 'POST',
             'batch': 'POST'
         },
+        'authentication': 'POST requests need an "Authorization: Bearer <token>" header',
         'documentation': 'See /api/telemetry/README.md or check the API documentation'
     })
 
 
 @csrf_exempt
 @require_http_methods(["POST"])
+@require_ingest_token
 def create_telemetry_session(request):
     """
     POST endpoint to create a new telemetry session.
@@ -186,6 +216,7 @@ def parse_json_body(request):
 
 @csrf_exempt
 @require_http_methods(["POST"])
+@require_ingest_token
 def post_local_position_odom(request):
     """
     POST endpoint for LocalPositionOdom telemetry data.
@@ -266,6 +297,7 @@ def post_local_position_odom(request):
 
 @csrf_exempt
 @require_http_methods(["POST"])
+@require_ingest_token
 def post_gps_fix_raw(request):
     """
     POST endpoint for GPSFixRaw telemetry data.
@@ -342,6 +374,7 @@ def post_gps_fix_raw(request):
 
 @csrf_exempt
 @require_http_methods(["POST"])
+@require_ingest_token
 def post_gps_fix_estimated(request):
     """
     POST endpoint for GPSFixEstimated telemetry data.
@@ -419,6 +452,7 @@ def post_gps_fix_estimated(request):
 
 @csrf_exempt
 @require_http_methods(["POST"])
+@require_ingest_token
 def post_telemetry_batch(request):
     """
     POST endpoint for batch telemetry data (multiple records at once).

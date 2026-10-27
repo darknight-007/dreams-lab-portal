@@ -289,3 +289,7 @@ CORS_ALLOW_HEADERS = [
     'x-csrftoken',
     'x-requested-with',
 ]
+
+# Telemetry ingest (dreams_laboratory/api): "name:sha256(token),..." per publisher.
+# Unset means writes are refused; reads stay open.
+TELEMETRY_INGEST_TOKENS = os.getenv('TELEMETRY_INGEST_TOKENS', '')
