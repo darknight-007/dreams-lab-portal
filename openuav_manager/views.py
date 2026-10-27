@@ -9,6 +9,7 @@ import json
 import time
 from datetime import datetime
 from .models import Container, RosbagFile, RosbagSession
+from .deepgis_pose import enroll as enroll_deepgis_pose, is_protected, protected_containers
 import logging
 import uuid
 import psutil
@@ -176,10 +177,13 @@ def container_action(request, container_id, action):
             container_id = safe_identifier(container_id, 'container id')
         except UnsafeIdentifier as exc:
             return JsonResponse({'status': 'error', 'message': str(exc)}, status=400)
+        if action in ('stop', 'delete') and is_protected(container_id):
+            return JsonResponse({'status': 'error', 'message': 'Protected container (the live twin)'}, status=403)
 
         if action == 'start':
             stdout, stderr, code = run_command(f"docker start {container_id}")
             if code == 0:
+                enroll_deepgis_pose(container_id)
                 messages.success(request, f'Container {container_id} started successfully')
             else:
                 messages.error(request, f'Error starting container: {stderr}')
@@ -282,13 +286,13 @@ def launch_openuav(request):
                 'message': 'Invalid passcode'
             }, status=401)
 
-        # Clean up old containers first
-        stdout, stderr, code = run_command("docker ps -a --filter name=digital-twin --format '{{.ID}}' | xargs -r docker rm -f")
-        if code != 0:
-            logger.warning(f"Error cleaning up old containers: {stderr}")
-
         # Generate container name
         container_name = f'digital-twin-{username}'
+        if container_name in protected_containers():
+            return JsonResponse({'status': 'error', 'message': 'That name is reserved'}, status=400)
+
+        # Replace only this user's old container; other users' sims and the twin keep running
+        stdout, stderr, code = run_command(f"docker rm -f {container_name}")
         
         # Launch container with the specified format
         launch_cmd = f"""docker run --init --runtime=nvidia --network=dreamslab --privileged --name={container_name} --hostname={container_name} -d -e VGL_DISPLAY=:0.0 -e DISPLAY=:1.0 -v /tmp/.X11-unix/X0:/tmp/.X11-unix/X0:rw digital-twin-ras-ses-598:5.0"""
@@ -351,6 +355,7 @@ def launch_openuav(request):
                 ports={'vnc': 5901},  # Default VNC port
                 vnc_url=f"https://{container_name}.deepgis.org/vnc.html?resize=remote&reconnect=1&autoconnect=1"
             )
+            enroll_deepgis_pose(container_name)
             
             return JsonResponse({
                 'status': 'success',
@@ -598,8 +603,13 @@ def batch_action(request):
             }, status=400)
         
         if action == 'cleanup':
-            # Special case: cleanup all digital-twin containers
-            stdout, stderr, code = run_command("docker ps -a --filter name=digital-twin --format '{{.ID}}' | xargs -r docker rm -f")
+            # Special case: cleanup all digital-twin containers except the protected ones (the live twin)
+            listed = subprocess.run(['docker', 'ps', '-a', '--filter', 'name=^digital-twin-', '--format', '{{.Names}}'],
+                                    capture_output=True, text=True)
+            doomed = [n for n in listed.stdout.split() if n not in protected_containers()]
+            removed = subprocess.run(['docker', 'rm', '-f', *doomed], capture_output=True, text=True) if doomed else None
+            code = listed.returncode or (removed.returncode if removed else 0)
+            stderr = listed.stderr or (removed.stderr if removed else '')
             success = code == 0
             return JsonResponse({
                 'status': 'success' if success else 'error',
@@ -623,6 +633,9 @@ def batch_action(request):
 
         results = {}
         for container_id in container_ids:
+            if is_protected(container_id):
+                results[container_id] = {'success': False, 'message': 'Protected container (the live twin)'}
+                continue
             if action == 'start':
                 stdout, stderr, code = run_command(f"docker start {container_id}")
             elif action == 'stop':
@@ -850,6 +863,9 @@ def manage_view(request):
 
             # Generate container name
             container_name = f'digital-twin-{username}'
+            if container_name in protected_containers():
+                messages.error(request, 'That name is reserved')
+                return render(request, 'openuav_manager/manage.html', {'show_form': True})
             
             # Check actual Docker container status first
             docker_check_cmd = f"docker ps -a --filter name={container_name} --format '{{{{.Names}}}}\\t{{{{.Status}}}}\\t{{{{.ID}}}}'"
@@ -880,6 +896,7 @@ def manage_view(request):
                             ports={'vnc': 5901},
                             vnc_url=f"https://{container_name}.deepgis.org/vnc.html?resize=remote&reconnect=1&autoconnect=1"
                         )
+                    enroll_deepgis_pose(container_name)
                     return render(request, 'openuav_manager/manage.html', {
                         'show_form': False,
                         'status': {
@@ -915,6 +932,7 @@ def manage_view(request):
                                     ports={'vnc': 5901},
                                     vnc_url=f"https://{container_name}.deepgis.org/vnc.html?resize=remote&reconnect=1&autoconnect=1"
                                 )
+                            enroll_deepgis_pose(container_name)
                             return render(request, 'openuav_manager/manage.html', {
                                 'show_form': False,
                                 'status': {
@@ -976,6 +994,7 @@ def manage_view(request):
                 ports={'vnc': 5901},
                 vnc_url=f"https://{container_name}.deepgis.org/vnc.html?resize=remote&reconnect=1&autoconnect=1"
             )
+            enroll_deepgis_pose(container_name)
             
             return render(request, 'openuav_manager/manage.html', {
                 'show_form': False,
@@ -1035,6 +1054,8 @@ def reset_openuav(request):
             return JsonResponse({'status': 'error', 'message': str(exc)}, status=400)
 
         container_name = f'digital-twin-{username}'
+        if container_name in protected_containers():
+            return JsonResponse({'status': 'error', 'message': 'That name is reserved'}, status=400)
         logger.info(f"Resetting container: {container_name}")
         
         # Force remove the container
@@ -1083,6 +1104,7 @@ def reset_openuav(request):
             ports={'vnc': 5901},
             vnc_url=f"https://{container_name}.deepgis.org/vnc.html?resize=remote&reconnect=1&autoconnect=1"
         )
+        enroll_deepgis_pose(container_name)
         
         messages.success(request, 'Container reset successfully')
         return redirect('openuav_manager:manage')

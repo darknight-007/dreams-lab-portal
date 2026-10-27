@@ -293,3 +293,12 @@ CORS_ALLOW_HEADERS = [
 # Telemetry ingest (dreams_laboratory/api): "name:sha256(token),..." per publisher.
 # Unset means writes are refused; reads stay open.
 TELEMETRY_INGEST_TOKENS = os.getenv('TELEMETRY_INGEST_TOKENS', '')
+
+# OpenUAV sims on the DeepGIS globe (openuav_manager/deepgis_pose.py). The launcher starts a
+# read-only pose agent in each sim with HMAC-SHA256(secret, vehicle id); deepgis-xr's
+# VEHICLE_FLEET_SECRET holds the same value. Unset means sims are not shared.
+DEEPGIS_FLEET_SECRET = os.getenv('DEEPGIS_FLEET_SECRET', '')
+DEEPGIS_FLEET_PREFIX = os.getenv('DEEPGIS_FLEET_PREFIX', 'openuav-')
+DEEPGIS_POSE_URL = os.getenv('DEEPGIS_POSE_URL', '')
+# Containers the launcher must never enroll, remove, stop or replace (the live digital twin).
+OPENUAV_PROTECTED_CONTAINERS = os.getenv('OPENUAV_PROTECTED_CONTAINERS', 'digital-twin-locutus')
