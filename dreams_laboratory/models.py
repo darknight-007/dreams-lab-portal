@@ -309,6 +309,9 @@ class LocalPositionOdom(models.Model):
             # Composite index for time-range queries
             models.Index(fields=['session', 'timestamp']),
         ]
+        constraints = [
+            models.UniqueConstraint(fields=['session', 'timestamp_usec'], name='uniq_odom_session_usec'),
+        ]
     
     def __str__(self):
         return f"LocalOdom {self.session.session_id} - ({self.x:.2f}, {self.y:.2f}, {self.z:.2f}) - {self.timestamp}"
@@ -385,6 +388,9 @@ class GPSFixRaw(models.Model):
             models.Index(fields=['fix_type']),
             # Composite index for time-range queries
             models.Index(fields=['session', 'timestamp']),
+        ]
+        constraints = [
+            models.UniqueConstraint(fields=['session', 'timestamp_usec'], name='uniq_gpsraw_session_usec'),
         ]
     
     def __str__(self):
@@ -465,6 +471,9 @@ class GPSFixEstimated(models.Model):
             models.Index(fields=['latitude', 'longitude']),
             # Composite index for time-range queries
             models.Index(fields=['session', 'timestamp']),
+        ]
+        constraints = [
+            models.UniqueConstraint(fields=['session', 'timestamp_usec'], name='uniq_gpsest_session_usec'),
         ]
     
     def __str__(self):

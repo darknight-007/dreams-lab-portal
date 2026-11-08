@@ -6,10 +6,13 @@ import hashlib
 import hmac
 import json
 import traceback
+import zlib
+from collections import Counter
 from functools import wraps
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.db import transaction
 from django.conf import settings
@@ -20,7 +23,7 @@ from dreams_laboratory.models import (
 from .serializers import (
     LocalPositionOdomSerializer, GPSFixRawSerializer, GPSFixEstimatedSerializer
 )
-from django.db.models import Q
+from django.db.models import F, Q
 
 
 def ingest_tokens():
@@ -204,13 +207,22 @@ def create_telemetry_session(request):
         }, status=500)
 
 
+MAX_INFLATED_BYTES = 16 * 1024 * 1024  # a gzip body may not inflate past this
+
+
 def parse_json_body(request):
-    """Parse JSON body from request"""
+    """Parse the JSON body (optionally Content-Encoding: gzip); None if it is not valid."""
     try:
-        if hasattr(request, 'body') and request.body:
-            return json.loads(request.body.decode('utf-8'))
-        return {}
-    except json.JSONDecodeError:
+        body = request.body if hasattr(request, 'body') else b''
+        if not body:
+            return {}
+        if request.headers.get('Content-Encoding', '').strip().lower() == 'gzip':
+            inflater = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            body = inflater.decompress(body, MAX_INFLATED_BYTES)
+            if inflater.unconsumed_tail:
+                return None
+        return json.loads(body.decode('utf-8'))
+    except (json.JSONDecodeError, UnicodeDecodeError, zlib.error):
         return None
 
 
@@ -473,123 +485,99 @@ def post_telemetry_batch(request):
         ]
     }
     
+    The body may be gzip-compressed (Content-Encoding: gzip). A record is unique per
+    (session, timestamp_usec): one the server already has is counted as a duplicate and
+    skipped, so a publisher can resend a batch it is unsure about. Each session's
+    end_time advances to its newest record.
+
     Returns:
-        - 201 Created: Successfully created (with counts)
-        - 400 Bad Request: Validation errors
+        - 201 Created: every record stored or already present (with counts)
+        - 207 Multi-Status: some records failed validation (listed by index)
+        - 400 Bad Request: the body is not JSON
         - 500 Internal Server Error: Server error
     """
     data = parse_json_body(request)
-    
-    if data is None:
+
+    if not isinstance(data, dict):
         return JsonResponse({
             'error': 'Invalid JSON format'
         }, status=400)
-    
-    results = {
-        'local_position_odom': {'created': 0, 'errors': []},
-        'gps_fix_raw': {'created': 0, 'errors': []},
-        'gps_fix_estimated': {'created': 0, 'errors': []}
-    }
-    
+
+    kinds = (
+        ('local_position_odom', LocalPositionOdomSerializer, LocalPositionOdom),
+        ('gps_fix_raw', GPSFixRawSerializer, GPSFixRaw),
+        ('gps_fix_estimated', GPSFixEstimatedSerializer, GPSFixEstimated),
+    )
+    results = {key: {'created': 0, 'duplicates': 0, 'errors': []} for key, _, _ in kinds}
+    newest = {}  # session pk -> (session, newest record time)
+
     try:
         with transaction.atomic():
-            # Process LocalPositionOdom batch
-            if 'local_position_odom' in data and isinstance(data['local_position_odom'], list):
-                for idx, item in enumerate(data['local_position_odom']):
-                    parsed_data, errors = LocalPositionOdomSerializer.validate_and_parse(item)
+            for key, serializer, model in kinds:
+                items = data.get(key)
+                if not isinstance(items, list):
+                    continue
+                rows = []
+                for idx, item in enumerate(items):
+                    parsed_data, errors = serializer.validate_and_parse(item) if isinstance(item, dict) \
+                        else (None, {'record': 'must be an object'})
                     if errors:
-                        results['local_position_odom']['errors'].append({
-                            'index': idx,
-                            'errors': errors
-                        })
-                    else:
-                        try:
-                            # Defensive cleanup: ensure session_id is removed
-                            parsed_data.pop('session_id', None)
-                            LocalPositionOdom.objects.create(**parsed_data)
-                            results['local_position_odom']['created'] += 1
-                            
-                            # Update session statistics
-                            session = parsed_data['session']
-                            session.total_telemetry_points += 1
-                            session.save(update_fields=['total_telemetry_points'])
-                        except Exception as e:
-                            results['local_position_odom']['errors'].append({
-                                'index': idx,
-                                'error': str(e)
-                            })
-            
-            # Process GPSFixRaw batch
-            if 'gps_fix_raw' in data and isinstance(data['gps_fix_raw'], list):
-                for idx, item in enumerate(data['gps_fix_raw']):
-                    parsed_data, errors = GPSFixRawSerializer.validate_and_parse(item)
-                    if errors:
-                        results['gps_fix_raw']['errors'].append({
-                            'index': idx,
-                            'errors': errors
-                        })
-                    else:
-                        try:
-                            # Defensive cleanup: ensure session_id is removed
-                            parsed_data.pop('session_id', None)
-                            GPSFixRaw.objects.create(**parsed_data)
-                            results['gps_fix_raw']['created'] += 1
-                            
-                            # Update session statistics
-                            session = parsed_data['session']
-                            session.total_telemetry_points += 1
-                            session.save(update_fields=['total_telemetry_points'])
-                        except Exception as e:
-                            results['gps_fix_raw']['errors'].append({
-                                'index': idx,
-                                'error': str(e)
-                            })
-            
-            # Process GPSFixEstimated batch
-            if 'gps_fix_estimated' in data and isinstance(data['gps_fix_estimated'], list):
-                for idx, item in enumerate(data['gps_fix_estimated']):
-                    parsed_data, errors = GPSFixEstimatedSerializer.validate_and_parse(item)
-                    if errors:
-                        results['gps_fix_estimated']['errors'].append({
-                            'index': idx,
-                            'errors': errors
-                        })
-                    else:
-                        try:
-                            # Defensive cleanup: ensure session_id is removed
-                            parsed_data.pop('session_id', None)
-                            GPSFixEstimated.objects.create(**parsed_data)
-                            results['gps_fix_estimated']['created'] += 1
-                            
-                            # Update session statistics
-                            session = parsed_data['session']
-                            session.total_telemetry_points += 1
-                            session.save(update_fields=['total_telemetry_points'])
-                        except Exception as e:
-                            results['gps_fix_estimated']['errors'].append({
-                                'index': idx,
-                                'error': str(e)
-                            })
-        
-        total_created = (results['local_position_odom']['created'] + 
-                        results['gps_fix_raw']['created'] + 
-                        results['gps_fix_estimated']['created'])
-        
-        has_errors = any(len(v['errors']) > 0 for v in results.values())
-        
-        status_code = 201 if not has_errors else 207  # 207 Multi-Status for partial success
-        
+                        results[key]['errors'].append({'index': idx, 'errors': errors})
+                        continue
+                    parsed_data.pop('session_id', None)
+                    rows.append(model(**parsed_data))
+                created = _store_new(model, rows)
+                results[key]['created'] = len(created)
+                results[key]['duplicates'] = len(rows) - len(created)
+                for row in created:
+                    s = row.session
+                    ts = row.timestamp
+                    if timezone.is_naive(ts):
+                        ts = timezone.make_aware(ts)
+                    if s.pk not in newest or ts > newest[s.pk][1]:
+                        newest[s.pk] = (s, ts)
+                for s_pk, n in Counter(row.session.pk for row in created).items():
+                    DroneTelemetrySession.objects.filter(pk=s_pk).update(
+                        total_telemetry_points=F('total_telemetry_points') + n)
+            for session, last in newest.values():
+                if session.end_time is None or last > session.end_time:
+                    DroneTelemetrySession.objects.filter(pk=session.pk).update(
+                        end_time=last, duration_seconds=max(0.0, (last - session.start_time).total_seconds()))
+
+        total_created = sum(v['created'] for v in results.values())
+        total_duplicates = sum(v['duplicates'] for v in results.values())
+        has_errors = any(v['errors'] for v in results.values())
+
         return JsonResponse({
             'success': True,
-            'message': f'Batch processed: {total_created} records created',
+            'message': f'Batch processed: {total_created} records created, {total_duplicates} already present',
             'results': results
-        }, status=status_code)
-    
+        }, status=207 if has_errors else 201)
+
     except Exception as e:
         return JsonResponse({
             'error': 'Failed to process batch',
             'message': str(e)
         }, status=500)
+
+
+def _store_new(model, rows):
+    """Insert the rows whose (session, timestamp_usec) is not stored yet; returns those rows."""
+    fresh, seen, by_session = [], set(), {}
+    for row in rows:
+        by_session.setdefault(row.session_id, set()).add(row.timestamp_usec)
+    stored = set()
+    for session_pk, stamps in by_session.items():
+        stored.update((session_pk, t) for t in model.objects.filter(
+            session_id=session_pk, timestamp_usec__in=stamps).values_list('timestamp_usec', flat=True))
+    for row in rows:
+        k = (row.session_id, row.timestamp_usec)
+        if k in stored or k in seen:
+            continue
+        seen.add(k)
+        fresh.append(row)
+    model.objects.bulk_create(fresh, batch_size=500, ignore_conflicts=True)
+    return fresh
 
 
 def gps_to_geojson(gps_points, include_properties=True):
