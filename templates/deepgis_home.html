@@ -158,6 +158,18 @@
         }
         .btn:hover { background: var(--accent); color: var(--bg); border-bottom-color: var(--accent); }
 
+        /* ---------- at a glance ---------- */
+
+        .overview { margin: 0 0 2rem; }
+        .overview img { width: 100%; border: 1px solid var(--rule); background: var(--bg-2); }
+        .overview > a { display: block; border-bottom: 0; }
+        .overview figcaption {
+            font-family: var(--mono); font-size: .78rem; letter-spacing: .01em; line-height: 1.6;
+            color: var(--dim); margin-top: .5rem;
+        }
+        .glance { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+        .links { color: var(--fg-2); margin: 0; }
+
         /* ---------- solar system ---------- */
 
         .body-group { margin-bottom: 2.5rem; }
@@ -257,6 +269,7 @@
             <a class="name" href="/">deepgis</a>
             <ul>
                 <li><a href="#platforms">platforms</a></li>
+                <li><a href="#at-a-glance">at a glance</a></li>
                 <li><a href="#solar-system">solar system</a></li>
                 <li><a href="#dreams-lab">dreams lab</a></li>
                 <li><a href="#acknowledgements">acknowledgements</a></li>
@@ -290,6 +303,37 @@
                     <a href="/openuav/llm/40088/" target="_blank" rel="noopener" class="btn">Explore Digital Twins</a>
                 </div>
             </div>
+        </section>
+
+        <section id="at-a-glance">
+            <div class="section-head">
+                <h2>At a Glance</h2>
+                <p class="meta">deepgis-xr · november 2026</p>
+            </div>
+            <p class="lead">DeepGIS-XR puts open geospatial data, live robots, and an AI pilot on one 3D globe in the browser. The chart shows what runs today and what is being built next.</p>
+            <figure class="overview">
+                <a href="https://dreams-lab.github.io/img/deepgis-quad-chart.pdf" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://dreams-lab.github.io/img/deepgis-quad-chart.jpg" alt="DeepGIS-XR quad chart. One: a 3D globe in the browser, flown like a drone and draped with open data layers such as surface temperature, lidar relief, faults, geology and drone rock surveys. Two: an AI pilot that answers in plain language, live robots on the globe, and a VR cockpit. Three: the EarthRover field loop, combining spectrometer, laser ranger, stereo cameras and pose into vegetation, material and light measurements sent over Starlink. Four: how the system is hosted, what is live, and what comes next." width="1920" height="1080"></a>
+                <figcaption>DeepGIS-XR quad chart, November 2026. Select the image for the full-resolution <a href="https://dreams-lab.github.io/img/deepgis-quad-chart.pdf" target="_blank" rel="noopener">PDF</a>.</figcaption>
+            </figure>
+            <ul class="focus glance">
+                <li>
+                    <h4>1 · The globe</h4>
+                    <p>Fly over Earth, the Moon, or another world like a camera drone. On Earth, 24 open data layers drape the view, from surface temperature and vegetation to lidar relief, faults, and drone surveys at 1.5 cm per pixel.</p>
+                </li>
+                <li>
+                    <h4>2 · AI pilot, robots, VR</h4>
+                    <p>Ask in plain language: the pilot flies there, loads the layer, and reports numbers with their sources. Three simulated robots and one field rover show live on the globe, and the fleet can grow as far as CPU and GPU allow. A VR cockpit for Meta Quest is built and awaiting its first headset test.</p>
+                </li>
+                <li>
+                    <h4>3 · Field loop</h4>
+                    <p>The EarthRover reports its position and telemetry over Starlink, storing samples on board first so a dropped link delays data instead of losing it. Next, its spectrometer, laser ranger, stereo cameras, and pose will be combined into ground measurements of vegetation health, material type, and light.</p>
+                </li>
+                <li>
+                    <h4>4 · How it runs</h4>
+                    <p>Self-hosted by the lab: one public entry point, with the application and GPU servers behind an encrypted overlay. The code is open source.</p>
+                </li>
+            </ul>
+            <p class="meta links"><a href="https://github.com/Earth-Innovation-Hub/deepgis-xr" target="_blank" rel="noopener">deepgis-xr on GitHub</a> · <a href="https://github.com/Earth-Innovation-Hub/earth-rover" target="_blank" rel="noopener">earth-rover on GitHub</a> · <a href="https://dreams-lab.github.io/" target="_blank" rel="noopener">DREAMS Laboratory research</a></p>
         </section>
 
         <section id="solar-system">
