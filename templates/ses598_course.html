@@ -169,6 +169,7 @@ table.syllabus {
     <h1>{{ syllabus.course_info.title }}</h1>
     <ul class="facts">
       <li><span class="k">term</span>{% for line in syllabus.course_info.semester %}{{ line|safe }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</li>
+      {% if syllabus.course_info.class_number %}<li><span class="k">class #</span>{{ syllabus.course_info.class_number }}</li>{% endif %}
       <li><span class="k">meets</span>{{ syllabus.course_info.meeting_times }}</li>
       <li><span class="k">where</span>{{ syllabus.course_info.location|safe }}</li>
       <li><span class="k">instructor</span><a href="https://search.asu.edu/profile/3327973">{{ syllabus.course_info.instructor }}</a></li>
