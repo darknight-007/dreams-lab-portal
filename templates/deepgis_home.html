@@ -4,7 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DeepGIS - Robotics and AI enabled Digital and Cyber-Physical Twins for Space Exploration and Earth Observation</title>
+    <title>DeepGIS: a geospatial mission operations system for field science and exploration</title>
+    <meta name="description" content="DeepGIS puts a 3D globe of the Earth, the Moon and ten other worlds, a world model that keeps what was seen with its dates, live robots and an AI pilot in one browser page. Built by the DREAMS Laboratory at Arizona State University.">
+    <link rel="canonical" href="https://deepgis.org/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DeepGIS">
+    <meta property="og:url" content="https://deepgis.org/">
+    <meta property="og:title" content="DeepGIS: a geospatial mission operations system for field science and exploration">
+    <meta property="og:description" content="A 3D globe of the Earth, the Moon and ten other worlds, a world model that keeps what was seen with its dates, live robots and an AI pilot, in one browser page.">
+    <meta property="og:image" content="https://dreams-lab.github.io/img/deepgis-quad-chart.jpg">
+    <meta property="og:image:width" content="1920">
+    <meta property="og:image:height" content="1080">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="https://dreams-lab.github.io/img/logo.png">
     <style>
         /* Palette and type follow dreams-lab.github.io (css/site.css) */
@@ -92,7 +103,7 @@
         .hero {
             background:
                 linear-gradient(rgba(12, 13, 16, 0.55), rgba(12, 13, 16, 0.75) 70%, var(--bg)),
-                url('https://assets.science.nasa.gov/dynamicimage/assets/science/psd/lunar-science/2023/08/610213main_S73-22871_full.jpg?w=4096&format=webp&fit=clip&crop=faces%2Cfocalpoint');
+                url('https://assets.science.nasa.gov/dynamicimage/assets/science/psd/lunar-science/2023/08/610213main_S73-22871_full.jpg?w=2400&format=webp&fit=clip&crop=faces%2Cfocalpoint');
             background-size: cover;
             background-position: center;
             padding: 7rem 0 5rem;
@@ -108,6 +119,7 @@
             margin: 0 0 .7rem;
         }
         .hero .eyebrow::before { content: "// "; color: var(--accent); }
+        .hero .sub { color: var(--fg-2); max-width: 62ch; margin: 1rem 0 0; }
 
         main { padding: 0 0 4.5rem; }
 
@@ -135,9 +147,15 @@
 
         .platforms {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 1.5rem;
         }
+        /* the button sits at the foot of its card, whatever the length of the text above it */
+        .card { display: flex; flex-direction: column; align-items: flex-start; }
+        .card .btn { margin-top: auto; }
+        .card .more { font-size: .9rem; }
+        .access { color: var(--fg-2); max-width: 90ch; font-size: .95rem; margin: 1.5rem 0 0; }
+        .access strong { color: var(--fg); font-weight: 500; }
         .card {
             background: var(--bg-2);
             border: 1px solid var(--rule);
@@ -160,14 +178,15 @@
 
         /* ---------- at a glance ---------- */
 
-        .overview { margin: 0 0 2rem; }
+        .overview { margin: 2rem 0; }
         .overview img { width: 100%; border: 1px solid var(--rule); background: var(--bg-2); }
         .overview > a { display: block; border-bottom: 0; }
         .overview figcaption {
             font-family: var(--mono); font-size: .78rem; letter-spacing: .01em; line-height: 1.6;
             color: var(--dim); margin-top: .5rem;
         }
-        .glance { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+        /* two classes, so this outranks the .focus rule further down: six notes sit as two rows of three */
+        .focus.glance { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
         .links { color: var(--fg-2); margin: 0; }
 
         /* ---------- solar system ---------- */
@@ -281,7 +300,8 @@
         <div class="wrap">
             <p class="eyebrow">dreams laboratory · arizona state university</p>
             <h1>DeepGIS</h1>
-            <p class="lede">Robotics and AI enabled Digital and Cyber-Physical Twins for Space Exploration and Earth Observation</p>
+            <p class="lede">A geospatial mission operations system for field science and exploration</p>
+            <p class="sub">One 3D globe of the Earth, the Moon and ten other worlds. A language model plans, a person approves, robots report, and the record of what was seen is kept with its dates.</p>
         </div>
     </header>
 
@@ -289,51 +309,66 @@
         <section id="platforms">
             <div class="section-head">
                 <h2>Platforms</h2>
-                <p class="meta">decision support · digital twins</p>
+                <p class="meta">globe · world model · robots and twins</p>
             </div>
             <div class="platforms">
                 <div class="card">
-                    <h3>Decision Support System</h3>
-                    <p>Advanced geospatial analytics platform enabling data-driven insights for planetary science and Earth observation.</p>
-                    <a href="https://deepgis.org/label/3d/search/" target="_blank" rel="noopener" class="btn">Launch Earth</a>
+                    <h3>The globe</h3>
+                    <p>Fly over the Earth, the Moon and ten other worlds like a camera drone, and drape open data layers over the view. Open to anyone, with no account.</p>
+                    <a href="/label/3d/search/" target="_blank" rel="noopener" class="btn">Launch Earth</a>
                 </div>
                 <div class="card">
-                    <h3>Digital Twins</h3>
-                    <p>High-fidelity simulations and digital replicas for understanding robotic behaviors and environmental processes through interactive experimentation.</p>
-                    <a href="/openuav/llm/40088/" target="_blank" rel="noopener" class="btn">Explore Digital Twins</a>
+                    <h3>The world model</h3>
+                    <p>Each capture of the globe becomes dated evidence about the objects in view. The system keeps what it has seen, how sure it is and what has changed, and it says when it does not know.</p>
+                    <a href="https://github.com/Earth-Innovation-Hub/deepgis-xr/blob/master/manuscripts/deepgis-techreport/deepgis_techreport.pdf" target="_blank" rel="noopener" class="btn">Read the technical report</a>
+                </div>
+                <div class="card">
+                    <h3>Robots and digital twins</h3>
+                    <p>Simulated robots and a field rover report to the same globe. Signed-in users can follow them, and authorised users can command the simulated ones, confirming each command first.</p>
+                    <p class="more">No account? Section IX of the <a href="https://github.com/Earth-Innovation-Hub/deepgis-xr/blob/master/manuscripts/deepgis-techreport/deepgis_techreport.pdf" target="_blank" rel="noopener">technical report</a> describes them.</p>
+                    <a href="/openuav/llm/40088/" target="_blank" rel="noopener" class="btn">Twin panel (sign-in required)</a>
                 </div>
             </div>
+            <p class="access"><strong>What needs an account.</strong> The globe, all twelve worlds and 21 of the 24 data layers are open to everyone. The AI pilot, the vision models, live robots and three layers (sea temperature, chlorophyll and lidar relief) need a sign-in. To ask for access, write to <a href="mailto:jdas@earthinnovationhub.org">jdas@earthinnovationhub.org</a>.</p>
         </section>
 
         <section id="at-a-glance">
             <div class="section-head">
                 <h2>At a Glance</h2>
-                <p class="meta">deepgis-xr · november 2026</p>
+                <p class="meta">updated 28 november 2026</p>
             </div>
-            <p class="lead">DeepGIS-XR puts open geospatial data, live robots, and an AI pilot on one 3D globe in the browser. The chart shows what runs today and what is being built next.</p>
-            <figure class="overview">
-                <a href="https://dreams-lab.github.io/img/deepgis-quad-chart.pdf" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://dreams-lab.github.io/img/deepgis-quad-chart.jpg" alt="DeepGIS-XR quad chart. One: a 3D globe in the browser, flown like a drone and draped with open data layers such as surface temperature, lidar relief, faults, geology and drone rock surveys. Two: an AI pilot that answers in plain language, live robots on the globe, and a VR cockpit. Three: the EarthRover field loop, combining spectrometer, laser ranger, stereo cameras and pose into vegetation, material and light measurements sent over Starlink. Four: how the system is hosted, what is live, and what comes next." width="1920" height="1080"></a>
-                <figcaption>DeepGIS-XR quad chart, November 2026. Select the image for the full-resolution <a href="https://dreams-lab.github.io/img/deepgis-quad-chart.pdf" target="_blank" rel="noopener">PDF</a>.</figcaption>
-            </figure>
+            <p class="lead">DeepGIS puts open geospatial data, a world model, live robots, and an AI pilot on one 3D globe in the browser. These six notes describe the system as it runs today.</p>
             <ul class="focus glance">
                 <li>
                     <h4>1 · The globe</h4>
-                    <p>Fly over Earth, the Moon, or another world like a camera drone. On Earth, 24 open data layers drape the view, from surface temperature and vegetation to lidar relief, faults, and drone surveys at 1.5 cm per pixel.</p>
+                    <p>Fly over Earth, the Moon, or another world like a camera drone. On Earth, 24 open data layers drape the view, from surface temperature and vegetation to faults, geology, and drone surveys at 1.5 cm per pixel.</p>
                 </li>
                 <li>
-                    <h4>2 · AI pilot, robots, VR</h4>
-                    <p>Ask in plain language: the pilot flies there, loads the layer, and reports numbers with their sources. Three simulated robots and one field rover show live on the globe, and the fleet can grow as far as CPU and GPU allow. A VR cockpit for Meta Quest is built and awaiting its first headset test.</p>
+                    <h4>2 · AI pilot</h4>
+                    <p>Ask in plain language: the pilot flies there, loads the layer, and reports numbers with their sources. It chooses from a fixed set of actions and the server checks every value. Anything that commands a robot or changes what the system believes waits for a person to confirm.</p>
                 </li>
                 <li>
-                    <h4>3 · Field loop</h4>
-                    <p>The EarthRover reports its position and telemetry over Starlink, storing samples on board first so a dropped link delays data instead of losing it. Next, its spectrometer, laser ranger, stereo cameras, and pose will be combined into ground measurements of vegetation health, material type, and light.</p>
+                    <h4>3 · World model</h4>
+                    <p>Each capture of the globe is segmented by several vision models and stored as dated evidence. Every object carries a belief about what it is and whether it is still there, and a miss counts only when the capture could have seen the object. A sampler scores each capture by what it added and proposes the next view.</p>
                 </li>
                 <li>
-                    <h4>4 · How it runs</h4>
-                    <p>Self-hosted by the lab: one public entry point, with the application and GPU servers behind an encrypted overlay. The code is open source.</p>
+                    <h4>4 · Field loop</h4>
+                    <p>The EarthRover reports its position and telemetry over Starlink, storing samples on board first so a dropped link delays data instead of losing it. Its camera, laser and spectrometer readings are registered against the objects on the map by the view the rover had of them. So far they reach only a handful of objects.</p>
+                </li>
+                <li>
+                    <h4>5 · Robots, twins, VR</h4>
+                    <p>Simulated robots (a multirotor, a rover, boats and an underwater vehicle) and the field rover appear on the globe while they are reporting. Authorised users can build a simulation from the terrain in view. A VR cockpit for Meta Quest is built and awaiting its first headset test.</p>
+                </li>
+                <li>
+                    <h4>6 · How it runs</h4>
+                    <p>Self-hosted by the lab: one public entry point, with the application and GPU servers behind an encrypted overlay. Software agents can question the world model through read-only tools. The code is open source.</p>
                 </li>
             </ul>
-            <p class="meta links"><a href="https://github.com/Earth-Innovation-Hub/deepgis-xr" target="_blank" rel="noopener">deepgis-xr on GitHub</a> · <a href="https://github.com/Earth-Innovation-Hub/earth-rover" target="_blank" rel="noopener">earth-rover on GitHub</a> · <a href="https://dreams-lab.github.io/" target="_blank" rel="noopener">DREAMS Laboratory research</a></p>
+            <figure class="overview">
+                <a href="https://dreams-lab.github.io/img/deepgis-quad-chart.pdf" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://dreams-lab.github.io/img/deepgis-quad-chart.jpg" alt="DeepGIS quad chart of 9 November 2026. One: a 3D globe in the browser, flown like a drone and draped with open data layers such as surface temperature, lidar relief, faults, geology and drone rock surveys. Two: an AI pilot that answers in plain language, live robots on the globe, and a VR cockpit. Three: the EarthRover field loop, combining spectrometer, laser ranger, stereo cameras and pose into vegetation, material and light measurements sent over Starlink. Four: how the system is hosted, what was live on that date, and what came next." width="1920" height="1080"></a>
+                <figcaption>Quad chart of 9 November 2026. The notes above are newer: the chart predates the world model and counts fewer robots. Select the image for the full-resolution <a href="https://dreams-lab.github.io/img/deepgis-quad-chart.pdf" target="_blank" rel="noopener">PDF</a>.</figcaption>
+            </figure>
+            <p class="meta links"><a href="https://github.com/Earth-Innovation-Hub/deepgis-xr/blob/master/manuscripts/deepgis-techreport/deepgis_techreport.pdf" target="_blank" rel="noopener">technical report (PDF)</a> · <a href="https://github.com/Earth-Innovation-Hub/deepgis-xr" target="_blank" rel="noopener">deepgis-xr on GitHub</a> · <a href="https://github.com/Earth-Innovation-Hub/earth-rover" target="_blank" rel="noopener">earth-rover on GitHub</a> · <a href="https://dreams-lab.github.io/" target="_blank" rel="noopener">DREAMS Laboratory research</a></p>
         </section>
 
         <section id="solar-system">
@@ -341,7 +376,8 @@
                 <h2>Explore the Solar System</h2>
                 <p class="meta">one viewer · camera drone · ai pilot</p>
             </div>
-            <p class="lead">Every world opens in the same 3D viewer, with the camera drone and the AI pilot. Beyond Earth, places go by their official IAU names.</p>
+            <p class="lead">Every world opens in the same 3D viewer with the camera drone, and the AI pilot answers there too once you are signed in. Beyond Earth, places go by their official IAU names.</p>
+            <p class="lead">On the Moon, the viewer draws orbiter imagery over laser-altimeter terrain, with elevation, slope and contour layers, and a model of a base stands on the rim of Shackleton crater near the south pole. DeepGIS is not flight software. What it offers lunar surface operations is an Earth analogue that runs every day; Section XI of the <a href="https://github.com/Earth-Innovation-Hub/deepgis-xr/blob/master/manuscripts/deepgis-techreport/deepgis_techreport.pdf" target="_blank" rel="noopener">technical report</a> sets out what carries over and what does not.</p>
             {% for group in solar_system %}
             <div class="body-group">
                 <h3>{{ group.title }}</h3>
@@ -396,11 +432,10 @@
                 <h2>Acknowledgements</h2>
                 <p class="meta">support and affiliation</p>
             </div>
-            <p class="ack">DeepGIS‑XR builds on concepts and systems originally developed for the <a href="https://www.mbari.org/data/whats-happening-in-monterey-bay-today/" target="_blank" rel="noopener">Oceanographic Decision Support System (ODSS, MBARI)</a>, the <a href="https://github.com/Trefo/agdss" target="_blank" rel="noopener">Agricultural Decision Support System (AgDSS, University of Pennsylvania)</a>, the <a href="https://github.com/Open-UAV" target="_blank" rel="noopener">OpenUAV Project (University of Pennsylvania, Arizona State University)</a>, and <a href="https://github.com/DREAMS-lab/deepgis" target="_blank" rel="noopener">DeepGIS (Arizona State University)</a>. The DeepGIS project acknowledges support from the National Science Foundation, the United States Department of Agriculture, and the National Aeronautics and Space Administration.</p>
+            <p class="ack">DeepGIS builds on concepts and systems originally developed for the <a href="https://www.mbari.org/data/whats-happening-in-monterey-bay-today/" target="_blank" rel="noopener">Oceanographic Decision Support System (ODSS, MBARI)</a>, the <a href="https://github.com/Trefo/agdss" target="_blank" rel="noopener">Agricultural Decision Support System (AgDSS, University of Pennsylvania)</a>, the <a href="https://github.com/Open-UAV" target="_blank" rel="noopener">OpenUAV Project (University of Pennsylvania, Arizona State University)</a>, and the <a href="https://github.com/DREAMS-lab/deepgis" target="_blank" rel="noopener">original DeepGIS (Arizona State University)</a>. The DeepGIS project acknowledges support from the National Science Foundation, the United States Department of Agriculture, and the National Aeronautics and Space Administration.</p>
             <ul class="funders">
                 <li><img loading="lazy" decoding="async" src="https://dreams-lab.github.io/img/funding/asu-sese.png" alt="ASU School of Earth and Space Exploration" width="425" height="119"></li>
                 <li><img loading="lazy" decoding="async" src="https://dreams-lab.github.io/img/funding/asu-gdcs.png" alt="ASU Center for Global Discovery and Conservation Science" width="225" height="225"></li>
-                <li><img loading="lazy" decoding="async" src="https://dreams-lab.github.io/img/funding/nasa.png" alt="NASA" width="300" height="300"></li>
             </ul>
             <p class="credit">Banner image courtesy of <a href="https://www.nasa.gov/history/alsj/a17/a17.photocat.html" target="_blank" rel="noopener">NASA Apollo Mission</a> (Image: S73-22871)</p>
         </section>
@@ -409,7 +444,7 @@
     <footer class="wrap">
         <div class="footer">
             <p>DeepGIS · DREAMS Laboratory · School of Earth and Space Exploration · Arizona State University</p>
-            <p><a href="https://github.com/DREAMS-lab">github</a> · <a href="https://dreams-lab.github.io/">dreams lab</a> · <a href="/dreamslab">portal</a></p>
+            <p><a href="https://github.com/Earth-Innovation-Hub/deepgis-xr">code</a> · <a href="https://github.com/DREAMS-lab">lab github</a> · <a href="https://dreams-lab.github.io/">dreams lab</a> · <a href="/dreamslab">portal</a></p>
         </div>
     </footer>
 </body>

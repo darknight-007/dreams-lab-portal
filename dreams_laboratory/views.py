@@ -329,10 +329,10 @@ def get_models(request):
 
 # Worlds linked from the DeepGIS home page; each opens in the deepgis-xr 3D viewer
 SOLAR_SYSTEM = [
-    {"title": "Earth and the Moon", "blurb": "Our home planet with live data layers, and the Moon down to the Apollo landing sites.",
+    {"title": "Earth and the Moon", "blurb": "Our home planet with live data layers, and the Moon from the Apollo landing sites to the south pole.",
      "bodies": [
          {"name": "Earth", "url": "/label/3d/search/", "hook": "Search, data layers and 3D terrain", "light": "#7cc4ff", "dark": "#1d4e89"},
-         {"name": "Moon", "url": "/label/3d/moon/", "hook": "Tycho, Mare Imbrium, Apollo sites", "light": "#e6e6e6", "dark": "#6b6b6b"},
+         {"name": "Moon", "url": "/label/3d/moon/", "hook": "Apollo sites, Tycho, Shackleton and the south pole", "light": "#e6e6e6", "dark": "#6b6b6b"},
      ]},
     {"title": "Inner planets", "blurb": "The rocky worlds closest to the Sun.",
      "bodies": [
