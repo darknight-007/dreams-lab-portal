@@ -28,11 +28,13 @@ from dreams_laboratory.views import (
 )
 from dreams_laboratory.quiz_views import ses598_2025_retrospective
 from django.http import HttpResponse
+from dreams_laboratory.console import console_view
 
 def health_check(request):
     return HttpResponse("OK")
 
 urlpatterns = [
+    path('admin/console/', console_view, name='admin_console'),
     path('admin/', admin.site.urls),  # Django admin URLs
     path('', home_view, name='home'),
     path('dreamslab/', dreamslab_home_view, name='dreamslab_home'),

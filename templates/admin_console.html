@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="120">
+<title>DeepGIS console</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e6e6e6; --dim:#9aa3b2; --ok:#8fdfb0; --warn:#e0a63a; --acc:#8eb6e8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, sans-serif; }
+  header { padding:14px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:16px; }
+  header b { font-size:16px; } header span { color:var(--dim); }
+  main { padding:16px 22px 40px; max-width:1100px; }
+  h2 { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); margin:22px 0 8px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:0 0 10px; }
+  .analysis { white-space:pre-wrap; font-size:15px; line-height:1.5; }
+  .dim { color:var(--dim); } .warn { color:var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:4px 8px 4px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; }
+  .host { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:800px) { .host { grid-template-columns:1fr; } }
+  .k { color:var(--dim); }
+  svg { display:block; margin-top:4px; }
+</style>
+</head>
+<body>
+<header>
+  <b>DeepGIS console</b>
+  <span>{{ report.generated_at|default:"no report yet" }} · refreshes every 5 min</span>
+</header>
+<main>
+  <h2>What the machines are dreaming</h2>
+  <div class="card">
+    {% if report.dream.text %}
+      <div class="analysis">{{ report.dream.text }}</div>
+      <p class="dim">{{ report.dream.model }} · {{ report.dream.at }}{% if report.dream.seed %} · seeded by {{ report.dream.seed }}{% endif %}</p>
+    {% else %}
+      <p class="dim">No reflection yet. The five-minute update asks the lab model on tesseract.</p>
+    {% endif %}
+  </div>
+
+  <h2>What I would do as a machine if I could</h2>
+  <div class="card">
+    {% if report.dream.would %}
+      <div class="analysis">{{ report.dream.would }}</div>
+      <p class="dim">{{ report.dream.model }} · {{ report.dream.at }}{% if report.dream.seed %} · seeded by {{ report.dream.seed }}{% endif %}</p>
+    {% else %}
+      <p class="dim">No wish yet. The five-minute update asks the lab model on tesseract.</p>
+    {% endif %}
+  </div>
+
+  <h2>Lab model</h2>
+  <div class="card">
+    {% if report.analysis.text %}
+      <div class="analysis">{{ report.analysis.text }}</div>
+      <p class="dim">{{ report.analysis.model }} · {{ report.analysis.at }}</p>
+    {% else %}
+      <p class="dim">No analysis yet. The five-minute update asks the model on tesseract.</p>
+    {% endif %}
+  </div>
+
+  <h2>Superusers and LLM use, last 48 hours</h2>
+  <div class="card">
+    <table>
+      <tr><th>Account</th><th>Role</th><th>Recorded pilot calls</th></tr>
+      {% for a in report.accounts %}
+      <tr>
+        <td>{{ a.username }}</td>
+        <td>{% if a.superuser %}superuser{% else %}staff{% endif %}</td>
+        <td>
+          {% for u in report.usage %}{% if u.username == a.username %}{{ u.calls }} ({{ u.kinds }}){% endif %}{% empty %}{% endfor %}
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="3" class="dim">Account list unavailable.</td></tr>{% endfor %}
+    </table>
+    <p class="dim">Pilot HTTP calls in the server log (not split by person before per-user recording began):
+      chat {{ report.pilot_http_48h.chat|default:"0" }},
+      describe {{ report.pilot_http_48h.describe|default:"0" }},
+      model list {{ report.pilot_http_48h.models|default:"0" }}.</p>
+    {% for name, host in report.hosts.items %}
+      {% if host.ollama_post_48h or host.llama %}
+      <p><span class="k">{{ name }}</span>
+        {% if host.ollama_post_48h %} Ollama POSTs {{ host.ollama_post_48h }}.{% endif %}
+        {% for s in host.llama %} llama-server {{ s.model }} on :{{ s.port }}: {{ s.tokens_predicted_total|default:"0" }} generated tokens, {{ s.prompt_tokens_total|default:"0" }} prompt tokens, since that process started.{% endfor %}
+      </p>
+      {% endif %}
+    {% endfor %}
+    <p class="dim">Per-user numbers count calls recorded after this console was added. Token counters reset when the model process restarts. Watt-hours below start at {{ report.energy_since|default:"the first sample" }} and are not a reconstructed 48 hours.</p>
+  </div>
+
+  {% for panel in panels %}
+  <h2>{{ panel.name }}</h2>
+  <div class="host">
+    <div class="card">
+      <div>load {{ panel.host.now.load }} on {{ panel.host.now.cpus }} CPUs</div>
+      {% if panel.host.now.mem %}<div>memory {{ panel.host.now.mem.available_gb }} GB free of {{ panel.host.now.mem.total_gb }} GB</div>{% endif %}
+      {% for d in panel.host.now.disks %}<div>{{ d.mount }} {{ d.used_pct }}% used, {{ d.free_gb }} GB free</div>{% endfor %}
+      <div class="dim" style="margin-top:8px">CPU used, hourly {% if panel.cpu_svg %}{{ panel.cpu_svg|safe }}{% else %}— no sar samples{% endif %}</div>
+      <div class="dim">Memory used, hourly {% if panel.mem_svg %}{{ panel.mem_svg|safe }}{% endif %}</div>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>GPU</th><th>Now</th><th>Since {{ report.energy_since|default:"start" }}</th></tr>
+        {% for g in panel.host.gpus %}
+        <tr>
+          <td>GPU {{ g.index }} {{ g.name }}<div class="dim">{% for p in g.processes %}{{ p.process }} {{ p.mem }} {% endfor %}</div></td>
+          <td>{{ g.power_w }} W · {{ g.util_pct }}% · {{ g.mem_mib }} MiB</td>
+          <td>{{ g.wh }} Wh</td>
+        </tr>
+        {% empty %}<tr><td colspan="3" class="dim">No GPU reading.</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <table>
+      <tr><th>Container</th><th>Status</th><th>CPU</th><th>Memory</th></tr>
+      {% for d in panel.host.docker %}
+      <tr><td>{{ d.name }}<div class="dim">{{ d.image }}</div></td><td>{{ d.status }}</td><td>{{ d.cpu|default:"—" }}</td><td>{{ d.mem|default:"—" }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="dim">No containers.</td></tr>{% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+
+  {% if report.errors %}
+  <h2>Collection notes</h2>
+  <div class="card warn">{% for e in report.errors %}<div>{{ e }}</div>{% endfor %}</div>
+  {% endif %}
+</main>
+</body>
+</html>
