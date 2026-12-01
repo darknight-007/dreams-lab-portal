@@ -1,0 +1,47 @@
+# Build context control.
+#
+# Without this file the context was 49 GB - 44 GB of it the deepgis-xr
+# submodule and 1.1 GB of git history - all of which COPY . /app/ baked into
+# the image. That is why the resulting image was ~57 GB and why builds took
+# tens of minutes.
+#
+# Nothing excluded here is needed at runtime: docker-compose.yml bind-mounts
+# the repository over /app (volumes: .:/app), so the contents of COPY . /app/
+# are shadowed by the host directory anyway.
+
+# The submodule runs as its own compose stack from deepgis-xr/docker-compose.yml
+deepgis-xr/
+.git
+.gitignore
+.gitmodules
+
+# Secrets must never land in an image layer
+.env
+.env.*
+*.pem
+*.key
+
+# Python build artefacts
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Supplied by volumes at runtime, see docker-compose.yml
+db.sqlite3
+media/
+staticfiles/
+
+# Local scratch and large optional payloads
+tmp_remote_inspect/
+blender-*/
+*.log
+*.bag
+*.mcap
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
