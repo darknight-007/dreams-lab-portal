@@ -109,3 +109,5 @@ docs/
 # Exclude commits.csv (may contain sensitive commit information)
 commits.csv
 **/commits.csv
+
+var/ops/
