@@ -1282,8 +1282,11 @@ def add_interstellar(modules):
 # Worlds for the SES 598 thought experiments: each module's interstellar item (cis-lunar orbit) is followed by a
 # moonbase item (the lunar south pole twin). Earth worlds come later.
 WORLDS_INTRO = (
-    "Weekly thought experiments, set in two worlds of the lab's digital twins. Both fly stock PX4 autopilots in "
-    "the loop, and each week rereads both missions through the week's theory."
+    "Fifteen weeks in eight modules, from state estimation and control through vision, scene representation, "
+    "sampling, digital twins and world models, SLAM, multi-robot coordination and extreme environments. Five "
+    "assignments run through the first half, a midterm project comes with SLAM, and a team project closes the "
+    "term. Each week also poses a thought experiment in two worlds of the lab's digital twins, both flying stock "
+    "PX4 autopilots in the loop."
 )
 
 WORLDS = [
