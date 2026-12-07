@@ -1724,7 +1724,7 @@ def get_ses598_course_data():
             },
             'Class Participation': {
                 'percentage': 10,
-                'description': 'Active participation in class discussions, group activities, and engagement with course material and the weekly Interstellar thought experiment.'
+                'description': 'Active participation in class discussions, group activities, and engagement with course material and the weekly space exploration thought experiments.'
             }
         },
         'tutorials': {
