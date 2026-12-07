@@ -1383,10 +1383,6 @@ def get_ses598_course_data():
             'description': 'SES 598 introduces robotic exploration and AI-driven mapping and sampling for space exploration and Earth observation. Students learn state estimation and control, computer vision and SLAM, information-driven sampling, multi-robot coordination, and operations in extreme environments, with theory first and implementation after. Hands-on work uses autonomous ground, aerial and aquatic robots, as digital twins and as hardware in the <a href="https://dreams-lab.github.io/#assets" target="_blank" rel="noopener">DREAMS Laboratory</a>. The latter half of the course introduces the <b>Physical AI</b> paradigm, in which robotics and AI come together. Related topics such as imitation learning, reinforcement learning, sim-to-real transfer and vision-language-action models are explored in paper discussions and final projects. The course ends with a team project: an end-to-end autonomous system for space exploration, planetary science or Earth observation.',
             'quiz_info': 'Try the Space Robotics and AI Proficiency Quiz!'
         },
-        'course_materials': {
-            'lecture_slides': '<a href="https://drive.google.com/drive/folders/1eJyYuxB2T-TKn5vwkTx2hcPif4ICiIE9?usp=sharing" target="_blank" class="link-primary"><i class="fas fa-file-pdf"></i> Google Drive</a>',
-            'description': 'Access all course lecture slides in PDF format. These slides cover the course modules including State Estimation and Controls, Computer Vision, Scene Representation, Sampling Strategies, Digital Twins, SLAM, Multi-Robot Coordination, and Extreme Environment Operations.'
-        },
         'prerequisites': [
             {'category': 'Mathematics', 'requirement': 'Linear algebra (vectors, matrices, eigenvalues), calculus (derivatives, gradients), and probability theory (Bayes rule, distributions)'},
             {'category': 'Programming', 'requirement': 'Strong Python programming skills with experience in scientific computing libraries (NumPy, SciPy, PyTorch/TensorFlow)'},
