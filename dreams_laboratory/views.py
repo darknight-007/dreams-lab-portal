@@ -1305,7 +1305,7 @@ WORLDS = [
      'link': 'https://github.com/Earth-Innovation-Hub/digital-twins/tree/lunar-south-pole/lunar_south_pole',
      'link_text': 'twin'},
     {'name': 'Cis-lunar orbit', 'place': '100 km lunar orbit',
-     'mission': ('<b>Interstellar docking.</b> A small spacecraft finds a station spinning at up to 15 deg/s, '
+     'mission': ('<b>Interstellar-themed docking.</b> A small spacecraft finds a station spinning at up to 15 deg/s, '
                  'matches its spin and docks, using only its cameras.'),
      'gif': '/static/dreams/images/ses598/ses598_moonfall_banner.gif',
      'poster': '/static/dreams/images/ses598/ses598_moonfall_poster.jpg', 'width': 960, 'height': 294,
