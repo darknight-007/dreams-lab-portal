@@ -1302,7 +1302,7 @@ WORLDS = [
      'caption': ('One mission, asked for in the chat as &ldquo;execute south pole moonbase mission&rdquo;, at '
                  '3&ndash;12&times; speed; Gazebo beside the AR HUD. Navigation is still Gazebo truth: the '
                  'vision version is open work.'),
-     'link': 'https://github.com/Earth-Innovation-Hub/digital-twins/tree/lunar-south-pole/lunar_south_pole',
+     'link': 'https://github.com/Earth-Innovation-Hub/digital-twins/tree/main/lunar_south_pole',
      'link_text': 'twin'},
     {'name': 'Cis-lunar orbit', 'place': '100 km lunar orbit',
      'mission': ('<b>Interstellar-themed docking.</b> A small spacecraft finds a station spinning at up to 15 deg/s, '
