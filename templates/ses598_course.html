@@ -180,9 +180,9 @@ p.thread { margin: 0 0 1rem; }
     <ul>
       <li><a href="#overview">overview</a></li>
       <li><a href="#outcomes">outcomes</a></li>
+      <li><a href="#grading">grading</a></li>
       <li><a href="#prerequisites">prerequisites</a></li>
       <li><a href="#schedule">schedule</a></li>
-      <li><a href="#grading">grading</a></li>
       <li><a href="#resources">resources</a></li>
       <li><a href="#tutorials">tutorials</a></li>
       <li><a href="https://github.com/DREAMS-lab/ses598-space-robotics-and-ai-2026">2026 course materials</a></li>
@@ -243,6 +243,21 @@ p.thread { margin: 0 0 1rem; }
   </section>
 
   {% endif %}
+  <section id="grading">
+    <div class="section-head">
+      <h2>Grading</h2>
+      <p class="meta">components and weights</p>
+    </div>
+    <ul class="grid">
+      {% for component, details in syllabus.grading.items %}
+      <li class="card">
+        <h4>{{ component }} <span class="tag">{{ details.percentage }}%</span></h4>
+        <p>{{ details.description }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
   <section id="prerequisites">
     <div class="section-head">
       <h2>Prerequisites</h2>
@@ -442,21 +457,6 @@ p.thread { margin: 0 0 1rem; }
         </tbody>
       </table>
     </div>
-  </section>
-
-  <section id="grading">
-    <div class="section-head">
-      <h2>Grading</h2>
-      <p class="meta">components and weights</p>
-    </div>
-    <ul class="grid">
-      {% for component, details in syllabus.grading.items %}
-      <li class="card">
-        <h4>{{ component }} <span class="tag">{{ details.percentage }}%</span></h4>
-        <p>{{ details.description }}</p>
-      </li>
-      {% endfor %}
-    </ul>
   </section>
 
   <section id="resources">
