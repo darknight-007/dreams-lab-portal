@@ -148,6 +148,14 @@ p.thread { margin: 0 0 1rem; }
 .reel { margin: 0 0 1.6rem; }
 .reel img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: #000; }
 .reel figcaption { margin-top: .45rem; font-family: var(--mono); font-size: .72rem; color: var(--dim); }
+.worlds { margin: 0 0 1.6rem; }
+.worlds .world { margin: 0 0 1.4rem; }
+.worlds .world-name { margin: 0 0 .25rem; font-size: 1rem; }
+.worlds .world-name .place { font-family: var(--mono); font-size: .72rem; font-weight: normal; color: var(--dim); margin-left: .4rem; }
+.worlds .mission { margin: 0 0 .5rem; }
+.reel video { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: #000; }
+.worlds .later { font-family: var(--mono); font-size: .75rem; color: var(--dim); margin: 0; }
+.syllabus .thought + .thought { margin-top: .5rem; }
 .outcomes-lead { max-width: var(--measure); margin: 0 0 .9rem; color: var(--fg-2); }
 .outcomes { max-width: var(--measure); margin: 0 0 1rem; padding-left: 1.5rem; color: var(--fg-2); }
 .outcomes li { margin: 0 0 .45rem; }
@@ -245,17 +253,32 @@ p.thread { margin: 0 0 1rem; }
       <h2>Course Schedule</h2>
       <p class="meta">topics, lectures, assignments</p>
     </div>
-    {% if syllabus.interstellar_intro %}<p class="thread">{{ syllabus.interstellar_intro|safe }}</p>{% endif %}
-    {% if syllabus.interstellar_intro %}
-    <figure class="reel">
-      <picture>
-        <source srcset="/static/dreams/images/ses598/ses598_moonfall_poster.jpg" media="(prefers-reduced-motion: reduce)">
-        <img src="/static/dreams/images/ses598/ses598_moonfall_banner.gif" width="960" height="294"
-             alt="A small spacecraft finds a spinning station by its tags, moves under its docking port, matches the spin and docks; Gazebo view beside the chaser's camera HUD">
-      </picture>
-      <figcaption>Interstellar docking with a spinning station in the moonfall lunar-orbit twin: vision only, PX4 in the loop, one mission at 4&ndash;8&times; speed.
-        <a href="https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf">tech report</a></figcaption>
-    </figure>
+    {% if syllabus.worlds %}
+    <p class="thread">{{ syllabus.worlds_intro|safe }}</p>
+    <div class="worlds">
+      {% for w in syllabus.worlds %}
+      <figure class="reel world">
+        <h3 class="world-name">{{ w.name }} <span class="place">{{ w.place }}</span></h3>
+        <p class="mission">{{ w.mission|safe }}</p>
+        {% if w.video %}
+        <video class="autoloop" src="{{ w.video }}" poster="{{ w.poster }}" width="{{ w.width }}" height="{{ w.height }}"
+               muted loop playsinline controls preload="metadata" aria-label="{{ w.alt }}"></video>
+        {% else %}
+        <picture>
+          <source srcset="{{ w.poster }}" media="(prefers-reduced-motion: reduce)">
+          <img src="{{ w.gif }}" width="{{ w.width }}" height="{{ w.height }}" loading="lazy" alt="{{ w.alt }}">
+        </picture>
+        {% endif %}
+        <figcaption>{{ w.caption|safe }} <a href="{{ w.link }}">{{ w.link_text }}</a></figcaption>
+      </figure>
+      {% endfor %}
+      <p class="later">{{ syllabus.worlds_later|safe }}</p>
+    </div>
+    <script>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('video.autoloop').forEach(function (v) { v.play().catch(function () {}); });
+      }
+    </script>
     {% endif %}
     <div class="table-wrap">
       <table class="syllabus">
@@ -296,12 +319,12 @@ p.thread { margin: 0 0 1rem; }
               {% if module.assignment %}
               <div class="assignment">{{ module.assignment|safe }}</div>
               {% endif %}
-              {% if module.thought_experiment %}
+              {% for te in module.thought_experiments %}
               <div class="thought">
-                <span class="label">thought experiment</span>
-                <p>{{ module.thought_experiment|safe }}</p>
+                <span class="label">thought experiment &middot; {{ te.world }}</span>
+                <p>{{ te.text|safe }}</p>
               </div>
-              {% endif %}
+              {% endfor %}
               {% if module.mcq %}
               <details class="mcq">
                 <summary>in-class questions ({{ module.mcq|length }})</summary>

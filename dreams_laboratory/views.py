@@ -1279,6 +1279,94 @@ def add_interstellar(modules):
     return modules
 
 
+# Worlds for the SES 598 thought experiments: each module's interstellar item (cis-lunar orbit) is followed by a
+# moonbase item (the lunar south pole twin). Earth worlds come later.
+WORLDS_INTRO = (
+    "Weekly thought experiments, set in two worlds of the lab's digital twins. Both fly stock PX4 autopilots in "
+    "the loop, and each week rereads both missions through the week's theory."
+)
+
+WORLDS = [
+    {'name': 'Moonbase', 'place': 'lunar south pole',
+     'mission': ('<b>South pole moonbase survey.</b> A rover carries the moonfall hopper across the Shackleton - '
+                 'de Gerlache ridge, on LOLA terrain at 1.62 m/s<sup>2</sup> with the sun 1.5 deg above the '
+                 'horizon, to the DeepGIS lunar base. The hopper surveys the base from a 65 m ring and lands back '
+                 'on the parked rover.'),
+     'video': '/static/dreams/images/ses598/ses598_moonbase.mp4',
+     'poster': '/static/dreams/images/ses598/ses598_moonbase_poster.jpg', 'width': 1280, 'height': 740,
+     'alt': ('A rover drives to a lunar base while a hopper lifts off its back, circles the base and lands on the '
+             'rover again; Gazebo view beside the AR HUD with both vehicles\' cameras'),
+     'caption': ('One mission, asked for in the chat as &ldquo;execute south pole moonbase mission&rdquo;, at '
+                 '3&ndash;12&times; speed; Gazebo beside the AR HUD. Navigation is still Gazebo truth: the '
+                 'vision version is open work.'),
+     'link': 'https://github.com/Earth-Innovation-Hub/digital-twins/tree/lunar-south-pole/lunar_south_pole',
+     'link_text': 'twin'},
+    {'name': 'Cis-lunar orbit', 'place': '100 km lunar orbit',
+     'mission': ('<b>Interstellar docking.</b> A small spacecraft finds a station spinning at up to 15 deg/s, '
+                 'matches its spin and docks, using only its cameras.'),
+     'gif': '/static/dreams/images/ses598/ses598_moonfall_banner.gif',
+     'poster': '/static/dreams/images/ses598/ses598_moonfall_poster.jpg', 'width': 960, 'height': 294,
+     'alt': ("A small spacecraft finds a spinning station by its tags, moves under its docking port, matches the "
+             "spin and docks; Gazebo view beside the chaser's camera HUD"),
+     'caption': 'Vision only, PX4 in the loop, one mission at 4&ndash;8&times; speed.',
+     'link': 'https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf',
+     'link_text': 'tech report'},
+]
+
+WORLDS_LATER = 'Earth worlds come later: Kiwanis Lake (CoRAL, a boat and an underwater drone) and Locutus (a drone and the Earth rover).'
+
+MOONBASE = {
+    'State estimation and Controls': (
+        '<b>Driving on a sixth of a g.</b> (w1) Both vehicles fuse only an external pose: what does the rover '
+        'lose if it comes from lidar SLAM at a few hertz? (w2) At 1 m/s the rover slid in turns, so it is capped '
+        'at 0.6 m/s: why does lunar gravity tighten that limit? (w3) What does the hopper\'s hover thrust carry?'
+    ),
+    'Computer Vision and 3D Reconstruction': (
+        '<b>Seeing at a 1.5 deg sun.</b> Shadows are long and black, and more than half the site is in shadow. '
+        '(w4) What does stereo matching do inside a shadow, or on smooth regolith? (w5) At 65 m, what does one '
+        'pixel of the hopper\'s 1.2 rad, 640 px camera span on the base?'
+    ),
+    'Scene Representation, View Synthesis, and Scene Analysis': (
+        '<b>A map two robots can share.</b> The rover keeps an elevation grid; the hopper sees the same ground '
+        'from 20 m up. Which representation lets the hopper\'s survey improve the rover\'s next drive: a height '
+        'grid, a mesh, a splat, or a scene graph of the base\'s modules?'
+    ),
+    'Sampling Strategies and Information Theory': (
+        '<b>Where should the hopper look?</b> The survey flies 12 evenly spaced points round the base. With a '
+        'propellant budget and half the base in shadow, how would you choose the views instead, and what must a '
+        'view add to be worth a hop?'
+    ),
+    'Digital and Cyber-Physical Twins': (
+        '<b>Oracle debt, on the ground.</b> In the twin both vehicles navigate on Gazebo truth fed in as '
+        '&ldquo;vision&rdquo;, the IMUs read 1 g while bodies fall at 1.62 m/s<sup>2</sup>, and the base is a '
+        'CAD model. Name what replaces each in flight, and how you would grade a run with no truth.'
+    ),
+    'SLAM and Active Perception': (
+        '<b>When SLAM runs backwards.</b> On smooth regolith the rover\'s lidar odometry moved 1.6 m the wrong '
+        'way while the truth drove forward. Why do flat, repetitive scenes make ICP degenerate, and what could '
+        'the rover do to stay observable?'
+    ),
+    'Multi-Robot Coordination and Distributed Learning': (
+        '<b>Landing on a robot.</b> The hopper returns to the rover\'s pad once the rover parks. What must the '
+        'two share to land on a rover that is still driving, and who decides when the hopper is low on '
+        'propellant and the rover is late?'
+    ),
+    'Extreme Environment Operations': (
+        '<b>Where the sun skims the horizon.</b> Permanently shadowed craters stay near 40 K. What fails first '
+        'when a rover loses the sun: power, heat, cameras or the link? How would you bound the risk of a '
+        'traverse that crosses a shadow?'
+    ),
+}
+
+
+def add_worlds(modules):
+    """Each module's thought experiments, one per world (cis-lunar orbit first, then the moonbase)."""
+    for m in modules:
+        items = [('Cis-lunar orbit', m.get('thought_experiment')), ('Moonbase', MOONBASE.get(m['title']))]
+        m['thought_experiments'] = [{'world': w, 'text': t} for w, t in items if t]
+    return modules
+
+
 def get_ses598_course_data():
     data = {
         'course_info': {
@@ -1695,6 +1783,10 @@ def get_ses598_course_data():
     }
     add_interstellar(data['modules'])
     data['interstellar_intro'] = INTRO
+    add_worlds(data['modules'])
+    data['worlds'] = WORLDS
+    data['worlds_intro'] = WORLDS_INTRO
+    data['worlds_later'] = WORLDS_LATER
     data['outcomes_intro'] = OUTCOMES_INTRO
     data['outcomes'] = OUTCOMES
     data['outcomes_careers'] = OUTCOMES_CAREERS
