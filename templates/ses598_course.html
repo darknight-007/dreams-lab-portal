@@ -145,6 +145,9 @@ p.thread { margin: 0 0 1rem; }
 .banner { margin: 0 0 1.6rem; }
 .banner img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: #000; }
 .banner figcaption { margin-top: .45rem; font-family: var(--mono); font-size: .72rem; color: var(--dim); }
+.reel { margin: 0 0 1.6rem; max-width: 760px; }
+.reel img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: #000; }
+.reel figcaption { margin-top: .45rem; font-family: var(--mono); font-size: .72rem; color: var(--dim); }
 </style>
 </head>
 <body>
@@ -174,13 +177,10 @@ p.thread { margin: 0 0 1rem; }
 
   <header class="course-header" id="overview">
     <figure class="banner">
-      <picture>
-        <source srcset="/static/dreams/images/ses598/ses598_moonfall_poster.jpg" media="(prefers-reduced-motion: reduce)">
-        <img src="/static/dreams/images/ses598/ses598_moonfall_banner.gif" width="960" height="294"
-             alt="A small spacecraft finds a spinning station by its tags, moves under its docking port, matches the spin and docks; Gazebo view beside the chaser's camera HUD">
-      </picture>
-      <figcaption>Interstellar docking with a spinning station in the moonfall lunar-orbit twin: vision only, PX4 in the loop, one mission at 4&ndash;8&times; speed.
-        <a href="https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf">tech report</a></figcaption>
+      <img src="/static/dreams/images/ses598/ses598_banner_as11-44-6642.jpg" width="1600" height="821"
+           alt="Apollo 11 lunar module ascent stage approaching the command module for rendezvous above the lunar surface, with a half-lit Earth above the horizon">
+      <figcaption>Apollo 11, 21 July 1969: Eagle's ascent stage returns to Columbia for rendezvous and docking in lunar orbit.
+        NASA photo AS11-44-6642 (Michael Collins), from the <a href="https://www.nasa.gov/history/alsj-and-afj/">Apollo Lunar Surface and Flight Journals</a>.</figcaption>
     </figure>
     <p class="eyebrow">ses 598 · school of earth and space exploration</p>
     <h1>{{ syllabus.course_info.title }}</h1>
@@ -225,6 +225,17 @@ p.thread { margin: 0 0 1rem; }
       <p class="meta">topics, lectures, assignments</p>
     </div>
     {% if syllabus.interstellar_intro %}<p class="thread">{{ syllabus.interstellar_intro|safe }}</p>{% endif %}
+    {% if syllabus.interstellar_intro %}
+    <figure class="reel">
+      <picture>
+        <source srcset="/static/dreams/images/ses598/ses598_moonfall_poster.jpg" media="(prefers-reduced-motion: reduce)">
+        <img src="/static/dreams/images/ses598/ses598_moonfall_banner.gif" width="960" height="294"
+             alt="A small spacecraft finds a spinning station by its tags, moves under its docking port, matches the spin and docks; Gazebo view beside the chaser's camera HUD">
+      </picture>
+      <figcaption>Interstellar docking with a spinning station in the moonfall lunar-orbit twin: vision only, PX4 in the loop, one mission at 4&ndash;8&times; speed.
+        <a href="https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf">tech report</a></figcaption>
+    </figure>
+    {% endif %}
     <div class="table-wrap">
       <table class="syllabus">
         <thead>

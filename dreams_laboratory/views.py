@@ -1011,71 +1011,80 @@ def reset_quiz(request):
     
     return redirect('ses598_quiz')
 
-# Interstellar-docking thread for SES 598: one thought experiment per module, in-class questions per week.
-# 'answer' is the index of the correct option; the template shows it to staff only.
+# Interstellar-docking thread for SES 598, set in the moonfall lunar-orbit twin: one thought experiment per module,
+# in-class questions per week. 'answer' is the index of the correct option; the template shows it to staff only.
 INTRO = (
-    'Weekly thought experiment: <b>Interstellar docking</b>. An aquatic robot (xudrone) docks under a boat '
-    '(otter_k) that spins in place at 10 deg/s, guided only by its up-looking camera and a QP controller, in the '
-    'Kiwanis Lake digital twin. Each week asks what that week\'s theory says about the mission, and what changes '
-    'when the pool becomes orbit (rendezvous with a spinning spacecraft) or a neutral-buoyancy tank (the analogue '
-    'used to design xudrone). The banner at the top of this page shows the same manoeuvre in orbit: a spacecraft '
-    'docking with a spinning station in the lab\'s moonfall lunar-orbit twin.'
+    'Weekly thought experiment: <b>Interstellar docking</b>. In the lab\'s moonfall digital twin, two small '
+    'spacecraft fly in a 100 km lunar orbit with unmodified PX4 autopilots in the loop. A chaser starts 10 m behind a '
+    'station that spins about its docking axis at up to 15 deg/s, finds it by a tag on its side, moves under the '
+    'docking port, matches the spin and docks, guided only by its cameras. Each week asks what that week\'s theory '
+    'says about the mission. The clip below is one complete run.'
 )
 
 INTERSTELLAR = {
     'State estimation and Controls': {
         'thought_experiment': (
-            '<b>Matching a spin you cannot copy.</b> xudrone cannot hover or turn in place, so it cannot roll to match '
-            'the boat as the Ranger does in the film. (w1) Write the boat\'s state for a camera-only Kalman filter: '
-            'which states are measured, which only observable through the model? (w2) Pose the docking as receding-'
-            'horizon control in the boat\'s rotating frame: reference, inputs, limits, and a constraint that keeps the '
-            'boat in the camera\'s view. Which constraints must be soft, and why? (w3) Replace the water dynamics with '
-            'the Clohessy-Wiltshire equations of orbital relative motion: which terms appear, which disappear?'
+            '<b>Matching a spin, Endurance-style.</b> The chaser is fully actuated: sixteen cold-gas nozzles give it '
+            'independent force and torque, so it can sit on the station\'s spin axis and turn in place, as the Ranger '
+            'does in the film. (w1) Write the station\'s state for a camera-only filter (relative position and '
+            'velocity, docking axis, spin phase and rate): which states are measured, which are observable only '
+            'through the model? Why does the filter take the chaser\'s own velocity as an input? (w2) Show that for a '
+            'spin about the docking axis the position reference needs no centripetal feed-forward. When would it, and '
+            'when would a PD law stop being enough, so that you need a QP or MPC? (w3) Write the Clohessy-Wiltshire '
+            'equations for the twin: what force does the station feel at the reference point, and the chaser 1.5 m '
+            'below it? How far would the chaser drift in one orbit if it stopped thrusting?'
         ),
         'mcq': [
-            {'week': 1, 'q': 'The filter tracks the boat as (x, y, heading, yaw rate) with a constant-rate model, but the '
-                             'camera measures only position and heading. Is the yaw rate observable?',
+            {'week': 1, 'q': 'The filter tracks the station\'s spin phase and spin rate with a constant-rate model, but '
+                             'each camera fix measures only the phase. Is the spin rate observable?',
              'options': ['No: it is never measured directly',
-                         'Yes: successive heading measurements constrain it through the process model',
-                         'Only with a gyro on the boat',
-                         'Only while a tag is in view'],
+                         'Yes: successive phase measurements constrain it through the process model',
+                         'Only with a gyro on the station',
+                         'Only while three tags are in view'],
              'answer': 1},
-            {'week': 1, 'q': 'With no measurements for a while (the camera coasts), the filter\'s position covariance:',
+            {'week': 1, 'q': 'Below 0.26 m the tags leave the camera\'s view and the filter coasts. During the coast '
+                             'its position covariance:',
              'options': ['stays constant', 'grows', 'shrinks', 'drops to zero'],
              'answer': 1},
-            {'week': 2, 'q': 'xudrone holds a fixed point 1.2 m from the spin axis of a boat turning at 10 deg/s. In the '
-                             'pool frame its required acceleration is about:',
-             'options': ['zero', '0.037 m/s^2 toward the axis', '0.21 m/s^2 sideways', '0.037 m/s^2 away from the axis'],
-             'answer': 1},
-            {'week': 2, 'q': 'Why is the camera-view constraint soft (penalised slack) rather than hard?',
-             'options': ['Soft constraints solve faster',
-                         'A disturbance can push the state where no input satisfies a hard constraint, the QP becomes '
-                         'infeasible, and there is no command at all',
-                         'The solver cannot handle hard constraints',
-                         'Soft constraints guarantee the global optimum'],
+            {'week': 2, 'q': 'The chaser holds 1.5 m below the docking port, on the spin axis of a station turning at '
+                             '10 deg/s. In the orbit frame, the acceleration it needs to stay matched with the port is:',
+             'options': ['zero: a point on the spin axis does not move',
+                         'about 0.046 m/s^2 toward the axis',
+                         'about 0.26 m/s^2 sideways',
+                         'about 0.046 m/s^2 away from the axis'],
+             'answer': 0},
+            {'week': 2, 'q': 'PX4 switches off any nozzle commanded below 2%, so the chaser\'s vertical thrust has a '
+                             'dead band of about 0.08 N. With a PD gain Kp = 0.6 s^-2 on a 2 kg craft, the position '
+                             'error the loop can sit at without firing is about:',
+             'options': ['0.7 cm', '7 cm', '70 cm', 'zero: feedback removes it'],
              'answer': 1},
             {'week': 3, 'q': 'In the Clohessy-Wiltshire model, a small radial offset with zero relative velocity and no '
                              'thrust leads to:',
-             'options': ['no motion', 'a secular along-track drift', 'decay, because of damping', 'purely radial oscillation'],
+             'options': ['no motion', 'a secular along-track drift', 'decay, because of damping',
+                         'purely radial oscillation'],
              'answer': 1},
-            {'week': 3, 'q': 'Which part of xudrone\'s error model has no counterpart in orbit?',
-             'options': ['linear drag damping', 'the input matrix', 'the position state', 'the disturbance input'],
-             'answer': 0},
+            {'week': 3, 'q': 'The twin switches off gravity on both craft, but their simulated accelerometers still read '
+                             '1 g, as on an air-bearing table. In real lunar orbit the accelerometers would read:',
+             'options': ['1 g, the same', 'about 0 g, because the craft are in free fall',
+                         '1/6 g, lunar gravity', 'the centripetal acceleration of the spin'],
+             'answer': 1},
         ],
     },
     'Computer Vision and 3D Reconstruction': {
         'thought_experiment': (
-            '<b>One camera, two pontoons and a tag that lies.</b> Widening xudrone\'s up camera from 1.2 to 2.0 rad kept '
-            'the dock in view but made tags 2.3x smaller in pixels. Early on, the deck tag was read a half turn off in '
-            'every frame. (w4) Why can a planar fiducial give two poses with nearly the same reprojection, and how would '
-            'you choose between them? (w5) A pontoon edge back-projected onto a known plane: which pose components does '
-            'it fix, which not? What did the wider lens buy, and what did it cost?'
+            '<b>Three tags under a spinning plate, one on its side.</b> The up camera has a 1.6 rad lens; three '
+            'AprilTags (14 cm and 2 x 5 cm) sit on the station\'s belly, and one 25 cm tag on its side faces the '
+            'approaching chaser only once per turn. (w4) Why can a single planar tag give two poses with nearly the '
+            'same reprojection error, and how would you choose between them? Why does a fix from all three tags not '
+            'have this problem? (w5) The error model says spin phase is the best-observed quantity and out-of-plane '
+            'tilt the worst. Derive why, and compute how far a 3.5 deg tilt error moves the inferred docking port from '
+            'the 1.5 m hold point. Why are several tags spread over the plate better than one large tag?'
         ),
         'mcq': [
-            {'week': 4, 'q': 'A 640 px wide pinhole camera with a 2.0 rad horizontal field of view has a focal length of '
+            {'week': 4, 'q': 'A 640 px wide pinhole camera with a 1.6 rad horizontal field of view has a focal length of '
                              'about:',
-             'options': ['205 px', '320 px', '467 px', '640 px'],
-             'answer': 0},
+             'options': ['200 px', '311 px', '400 px', '640 px'],
+             'answer': 1},
             {'week': 4, 'q': 'Pose from one square tag gives 8 measurements (4 corners) for 6 unknowns. Why is its '
                              'reprojection error a weak check?',
              'options': ['The tag is too small to measure',
@@ -1083,25 +1092,25 @@ INTERSTELLAR = {
                          'Reprojection error ignores lens distortion',
                          'Corner detection is exact'],
              'answer': 1},
-            {'week': 5, 'q': 'A straight pontoon edge back-projected onto the known pontoon plane constrains the pontoon\'s:',
-             'options': ['full 3D pose',
-                         'lateral offset and heading, but not its position along its own axis unless an end is visible',
-                         'heading only',
-                         'depth only'],
-             'answer': 1},
-            {'week': 5, 'q': 'Two pose candidates for a planar target that appear as near-mirror images about the line of '
-                             'sight are most likely to be confused when the target is:',
-             'options': ['large in the image and strongly tilted', 'small in the image and nearly fronto-parallel',
-                         'in colour', 'close to the image centre'],
-             'answer': 1},
+            {'week': 5, 'q': 'For a single face-on tag, which pose component is worst observed?',
+             'options': ['rotation in the image plane (the spin phase)',
+                         'lateral position',
+                         'out-of-plane tilt, because it moves the corners only at second order (keystone)',
+                         'range'],
+             'answer': 2},
+            {'week': 5, 'q': 'A 3.5 deg error in the estimated docking axis, seen from the 1.5 m hold point, moves the '
+                             'inferred docking port sideways by about:',
+             'options': ['1 cm', '4 cm', '9 cm', '35 cm'],
+             'answer': 2},
         ],
     },
     'Scene Representation, View Synthesis, and Scene Analysis': {
         'thought_experiment': (
-            '<b>What does the robot need to know about the boat?</b> The tracker models the boat as two line segments plus '
-            'tag poses. Compare that with a CAD mesh (render and compare), a NeRF or Gaussian splat of the boat, and a '
-            'keypoint network trained on renders (as in spacecraft pose challenges). Which gives a covariance a filter '
-            'can use? Which survives lighting change? Which still works on a non-cooperative satellite with no tags?'
+            '<b>What does the chaser need to know about the station?</b> The tracker models the station as a few tag '
+            'poses on a known plate. Compare that with a CAD mesh (render and compare), a NeRF or Gaussian splat of the '
+            'station, and a keypoint network trained on renders (as in spacecraft pose challenges). Which gives a '
+            'covariance a filter can use? Which survives the hard light and deep shadow of lunar orbit? Which still '
+            'works on a non-cooperative satellite with no tags?'
         ),
         'mcq': [
             {'week': 6, 'q': 'For a pose estimate that feeds a Kalman filter, the most important property of the '
@@ -1121,19 +1130,20 @@ INTERSTELLAR = {
     },
     'Sampling Strategies and Information Theory': {
         'thought_experiment': (
-            '<b>When should the robot look?</b> In the close the pontoons are too near to fit and tags appear only now '
-            'and then; the tracker coasts for seconds, then a fix shifts the reference. Treat each fix as information: '
-            'what is a tag fix worth against an outline fit? How would you pick the field of view, or bend the approach, '
-            'to learn the spin rate fastest, and what does that cost in time on the circle?'
+            '<b>When should the chaser look?</b> On the approach, the side tag is readable for only part of each spin '
+            'turn, and the chaser advances only while its last fix is fresh. In the close, the last 9 cm are flown '
+            'blind. Treat each fix as information: what is a three-tag fix worth against a one-tag fix? How would you '
+            'choose the camera fields of view, or schedule the close, to learn the spin rate fastest and keep the blind '
+            'coast short, and what does each choice cost in time?'
         ),
         'mcq': [
             {'week': 7, 'q': 'For a linear-Gaussian measurement, the expected information gain about the state is:',
              'options': ['1/2 (log det P_prior - log det P_post)', 'the trace of the measurement noise',
                          'the measurement\'s magnitude', 'the number of pixels'],
              'answer': 0},
-            {'week': 7, 'q': 'Spending more turns on the matched circle before closing trades:',
-             'options': ['nothing', 'lower uncertainty in spin rate and pose against time, energy and exposure',
-                         'only energy against time', 'accuracy against sensor noise'],
+            {'week': 7, 'q': 'The chaser advances only while it sees the side tag, which faces it for about 40% of each '
+                             'spin turn. If the station spins twice as fast, the approach takes:',
+             'options': ['half as long', 'about the same time', 'twice as long', 'four times as long'],
              'answer': 1},
             {'week': 7, 'q': 'A wider lens sees the target more often but in fewer pixels. In information terms it trades:',
              'options': ['measurement rate against per-measurement precision', 'colour against depth',
@@ -1143,11 +1153,12 @@ INTERSTELLAR = {
     },
     'Digital and Cyber-Physical Twins': {
         'thought_experiment': (
-            '<b>Oracle debt and the analogue ledger.</b> List everything the simulator tells xudrone that a real robot '
-            'could not know (depth, the waterline, the boat\'s telemetry, the true weld gate). For each, name the real '
-            'sensor that replaces it, and say whether it transfers to a neutral-buoyancy tank and to orbit. One episode '
-            'latched on the camera\'s weld gate while the simulator said the dock was 6 cm outside it: who is right, and '
-            'what should flight software that cannot see the truth do about it?'
+            '<b>Oracle debt.</b> List everything the twin gives the chaser that a spacecraft in lunar orbit would not '
+            'have: GPS fused into PX4\'s estimator, an accelerometer that reads 1 g, an ideal camera, a fixed sun. For '
+            'each, name the flight sensor or method that replaces it, and say whether an air-bearing table in a lab '
+            'would reproduce it. In the twin, tilting the chaser corrupted PX4\'s yaw estimate: is that an artefact of '
+            'the twin, or a lesson for flight? One run welded on its estimate while the truth put it 7.7 cm off: who '
+            'was right, and what should flight software that cannot see the truth do about it?'
         ),
         'mcq': [
             {'week': 8, 'q': 'Why must the simulator\'s true poses grade an evaluation but never feed the controller?',
@@ -1155,36 +1166,41 @@ INTERSTELLAR = {
                          'it leaks information the robot would not have, so the score measures the simulator, not the robot',
                          'licensing', 'they are noisy'],
              'answer': 1},
-            {'week': 8, 'q': 'A neutral-buoyancy tank is a good analogue for orbital proximity operations in:',
-             'options': ['everything', '6-DOF motion and long run times, but not damping (water adds drag and added mass)',
-                         'lighting', 'nothing'],
+            {'week': 8, 'q': 'The twin\'s autopilot fuses a simulated GPS, which does not exist in lunar orbit. A flight '
+                             'design would instead use:',
+             'options': ['a barometer',
+                         'star-tracker attitude with IMU dead reckoning, and relative navigation from the camera',
+                         'a magnetometer', 'nothing: GPS works at the Moon'],
              'answer': 1},
-            {'week': 9, 'q': 'An air-bearing flat floor is truer to orbit than a tank in ___, but limited to ___:',
+            {'week': 9, 'q': 'An air-bearing flat floor is true to orbit in ___, but limited to ___:',
              'options': ['lighting; 6-DOF', 'near-frictionless (undamped) motion; 3-DOF planar motion',
                          'buoyancy; 1-DOF', 'communication delay; 2-DOF'],
              'answer': 1},
-            {'week': 9, 'q': 'Five of six camera-guided latches passed the true weld gate. The honest summary is:',
-             'options': ['an 83% success rate', 'a demonstration: too few trials to state a rate with useful confidence',
+            {'week': 9, 'q': 'Thirteen of thirteen dockings from the hold point succeeded, at spins of 5 to 15 deg/s. '
+                             'The honest summary is:',
+             'options': ['a 100% success rate', 'a demonstration over the tested conditions, not a reliability figure',
                          'a failure', 'proof the controller is safe'],
              'answer': 1},
         ],
     },
     'SLAM and Active Perception': {
         'thought_experiment': (
-            '<b>Keep it in view.</b> The HUD shows the QP plan riding the camera-view bound through most of the match: '
-            'the constraint is active. Is that good or bad? Contrast view-keeping as a constraint with next-best-view as '
-            'an objective. What would happen without the constraint, and how would you put the tracker\'s uncertainty '
-            'into the cost? In orbit the same constraint is a line-of-sight cone, plus the sun angle.'
+            '<b>Keep it in view, or back out.</b> Below 0.26 m the up camera sees no tag, and the chaser closes the '
+            'last 9 cm on its filter. One approach run latched blind at 14.5 cm, which led to a guard that backs out to '
+            'where the tags are visible again. On the approach, a 47 to 58 deg gap between the two cameras is crossed '
+            'on PX4\'s velocity alone. Contrast keeping the target in view (a constraint, or a second camera) with '
+            'bounding how long you may fly without it (a certificate). How would you put the filter\'s uncertainty '
+            'into the guidance? In flight the same question adds the sun angle.'
         ),
         'mcq': [
-            {'week': 10, 'q': 'A QP inequality constraint is active at the solution when it:',
-             'options': ['holds with equality (binding)', 'is violated', 'has been removed', 'has positive slack'],
-             'answer': 0},
-            {'week': 10, 'q': 'The view constraint can be linear in this QP because:',
-             'options': ['cameras are linear sensors',
-                         'the nose is locked to the boat\'s heading, so the camera axes over the horizon are known and the '
-                         'field-of-view bounds are linear inequalities in position',
-                         'the solver linearises everything', 'the boat does not move'],
+            {'week': 10, 'q': 'The tags leave the image at 0.26 m stand-off, and the chaser closes at 4 cm/s to the '
+                              'latch at 0.17 m. It flies blind for about:',
+             'options': ['0.2 s', '2.2 s', '9 s', '22 s'],
+             'answer': 1},
+            {'week': 10, 'q': 'Which change most directly removes the blind coast?',
+             'options': ['a faster PD loop',
+                         'a small close-range tag inside the large one, or a camera on the probe axis',
+                         'a higher camera frame rate', 'a larger latch envelope'],
              'answer': 1},
             {'week': 11, 'q': 'The main cost of perception-aware planning (keeping the target in view) is:',
              'options': ['none', 'a smaller feasible set: slower or longer trajectories', 'more sensor noise',
@@ -1194,34 +1210,41 @@ INTERSTELLAR = {
     },
     'Multi-Robot Coordination and Distributed Learning': {
         'thought_experiment': (
-            '<b>Two unlike machines agree on a frame.</b> The boat spins and the underwater robot docks. Who leads? What '
-            'must be communicated (spin rate, phase, stop conditions) and what can be sensed? The mission starts from one '
-            'sentence and becomes a two-lane plan. How does the problem change between a cooperative target (a station '
-            'docking) and a silent one (debris capture)? What should the robot do if the link drops mid-close?'
+            '<b>Two craft agree on a frame.</b> The station spins and holds its position; the chaser docks. Who leads? '
+            'What must be communicated (spin rate, phase, abort conditions) and what can be sensed? In the twin the '
+            'mission starts from one sentence in a chat panel, "execute interstellar mission": a language model '
+            'proposes, the operator confirms, and a deterministic parser compiles the command. How does the problem '
+            'change between a cooperative target (a station) and a silent one (debris capture)? What should the '
+            'chaser do if the link drops mid-close?'
         ),
         'mcq': [
             {'week': 12, 'q': 'A rendezvous target is called cooperative when it:',
              'options': ['is large', 'supports the approach (fiducials or reflectors, attitude control, communication)',
                          'is in low orbit', 'is not rotating'],
              'answer': 1},
-            {'week': 12, 'q': 'If the boat stops spinning mid-dock without telling the robot, a robust robot should:',
-             'options': ['keep flying the planned circle', 'detect the change in its estimated spin rate and replan or go around',
-                         'attach at once', 'surface'],
+            {'week': 12, 'q': 'If the station stops spinning mid-dock without telling the chaser, a robust chaser should:',
+             'options': ['keep matching the old spin rate',
+                         'detect the change in its estimated spin rate and replan or back out',
+                         'attach at once', 'switch off its thrusters'],
              'answer': 1},
-            {'week': 13, 'q': 'A plan of two vehicle lanes with "start after" dependencies between steps is:',
-             'options': ['a partial-order plan with temporal constraints', 'a total-order plan', 'purely reactive control',
-                         'a bandit policy'],
-             'answer': 0},
+            {'week': 13, 'q': 'Why does the language interface end in a deterministic parser over a skill registry, rather '
+                              'than letting the language model send flight commands directly?',
+             'options': ['parsers are faster',
+                         'the command that flies is checked against known skills and their flown bounds, and the '
+                         'operator confirms it',
+                         'language models cannot produce text', 'the parser is more creative'],
+             'answer': 1},
         ],
     },
     'Extreme Environment Operations': {
         'thought_experiment': (
-            '<b>What does a guarantee guarantee?</b> A semidefinite program gives an invariant tube for the tracking error: '
-            '0.77 m, wider than the 0.55 m weld gate, valid only while the controller is unsaturated and the reference '
-            'moves smoothly. One flight broke it when a late camera fix jumped the reference. Write the safety case and '
-            'abort rules for a tank test, then for orbit: what is assumed, what is measured, what is certified? Last: '
-            'autonomous capture of a non-cooperative satellite is dual-use; where would you draw the line in a public '
-            'course project?'
+            '<b>What does a guarantee guarantee?</b> A semidefinite program bounds the region the tracking error cannot '
+            'leave, from disturbances measured in flown logs. With PX4\'s motor floor in place the tube is 3.3 cm '
+            'sideways and 4.5 cm vertically, and no blind coast can be certified. Dithering small commands shrinks it '
+            'to 2.3 and 1.7 cm and certifies a 2.9 cm latch gate and a 3.0 s coast. Recomputed from the run flown '
+            'with those values, the certified coast came out at 2.2 s, and that run coasted 2.25 s. Write the safety case and abort rules for flight: '
+            'what is assumed, what is measured, what is certified? Last: autonomous capture of a non-cooperative '
+            'satellite is dual-use; where would you draw the line in a public course project?'
         ),
         'mcq': [
             {'week': 14, 'q': 'An invariant ellipsoid {e : e\'Pe <= 1} for de/dt = Ae + Bw with |w| <= w_max guarantees:',
@@ -1229,11 +1252,12 @@ INTERSTELLAR = {
                          'if e starts inside and the disturbance bound and model hold, e stays inside',
                          'e converges to zero', 'robustness to actuator saturation'],
              'answer': 1},
-            {'week': 14, 'q': 'The tube is found by minimising the trace of Q = P^-1 because:',
-             'options': ['it gives the tightest (smallest) ellipsoid', 'it maximises robustness', 'it is faster',
-                         'trace is always convex in alpha'],
-             'answer': 0},
-            {'week': 15, 'q': 'The tube LMI is solved with a line search over the decay rate alpha because:',
+            {'week': 14, 'q': 'A nozzle cannot fire below 80 mN, but the controller asks for 10 mN. A first-order '
+                              'sigma-delta modulator at 50 Hz delivers:',
+             'options': ['nothing, as before', 'an 80 mN pulse about one tick in eight, so the mean is right',
+                         '10 mN continuously', 'an 80 mN pulse every tick'],
+             'answer': 1},
+            {'week': 15, 'q': 'The tube LMI is solved with a line search over the multiplier alpha because:',
              'options': ['for fixed alpha the condition is an LMI (convex) in Q; jointly in (alpha, Q) it is bilinear',
                          'alpha must be an integer', 'the solver requires it', 'it makes the tube larger'],
              'answer': 0},
