@@ -137,6 +137,14 @@ table.syllabus {
   .callout .btn { display: none; }
   .card, .callout { background: none; }
 }
+.syllabus .thought p { margin: .3rem 0 0; }
+.syllabus details.mcq { margin-top: .5rem; }
+.syllabus details.mcq summary { cursor: pointer; color: var(--accent-2); font-family: var(--mono); font-size: .78rem; }
+.syllabus details.mcq li.answer { font-weight: 600; text-decoration: underline; }
+p.thread { margin: 0 0 1rem; }
+.banner { margin: 0 0 1.6rem; }
+.banner img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: #000; }
+.banner figcaption { margin-top: .45rem; font-family: var(--mono); font-size: .72rem; color: var(--dim); }
 </style>
 </head>
 <body>
@@ -165,6 +173,15 @@ table.syllabus {
   {% endif %}
 
   <header class="course-header" id="overview">
+    <figure class="banner">
+      <picture>
+        <source srcset="/static/dreams/images/ses598/ses598_moonfall_poster.jpg" media="(prefers-reduced-motion: reduce)">
+        <img src="/static/dreams/images/ses598/ses598_moonfall_banner.gif" width="960" height="294"
+             alt="A small spacecraft finds a spinning station by its tags, moves under its docking port, matches the spin and docks; Gazebo view beside the chaser's camera HUD">
+      </picture>
+      <figcaption>Interstellar docking with a spinning station in the moonfall lunar-orbit twin: vision only, PX4 in the loop, one mission at 4&ndash;8&times; speed.
+        <a href="https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf">tech report</a></figcaption>
+    </figure>
     <p class="eyebrow">ses 598 · school of earth and space exploration</p>
     <h1>{{ syllabus.course_info.title }}</h1>
     <ul class="facts">
@@ -207,6 +224,7 @@ table.syllabus {
       <h2>Course Schedule</h2>
       <p class="meta">topics, lectures, assignments</p>
     </div>
+    {% if syllabus.interstellar_intro %}<p class="thread">{{ syllabus.interstellar_intro|safe }}</p>{% endif %}
     <div class="table-wrap">
       <table class="syllabus">
         <thead>
@@ -227,7 +245,7 @@ table.syllabus {
             <td>
               <ul>
                 {% for topic in module.topics %}
-                {% if module.week|slice:":3" == '1-2' and topic == 'Least squares and maximum likelihood estimation (MLE)' %}
+                {% if module.week|slice:":3" == '1-3' and topic == 'Least squares and maximum likelihood estimation (MLE)' %}
                 <li>{{ topic }} <a href="https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf#[{&quot;num&quot;:165,&quot;gen&quot;:0},{&quot;name&quot;:&quot;Fit&quot;}]" target="_blank" rel="noopener" title="See Bishop's Pattern Recognition and Machine Learning, Chapter 1 for theoretical foundations">Bishop ch. 1</a></li>
                 {% else %}
                 <li>{{ topic }}</li>
@@ -245,6 +263,29 @@ table.syllabus {
               {% endif %}
               {% if module.assignment %}
               <div class="assignment">{{ module.assignment|safe }}</div>
+              {% endif %}
+              {% if module.thought_experiment %}
+              <div class="thought">
+                <span class="label">thought experiment</span>
+                <p>{{ module.thought_experiment|safe }}</p>
+              </div>
+              {% endif %}
+              {% if module.mcq %}
+              <details class="mcq">
+                <summary>in-class questions ({{ module.mcq|length }})</summary>
+                <ol>
+                  {% for item in module.mcq %}
+                  <li>
+                    <span class="week">week {{ item.week }}</span> {{ item.q }}
+                    <ol type="A">
+                      {% for opt in item.options %}
+                      <li{% if request.user.is_staff and forloop.counter0 == item.answer %} class="answer"{% endif %}>{{ opt }}</li>
+                      {% endfor %}
+                    </ol>
+                  </li>
+                  {% endfor %}
+                </ol>
+              </details>
               {% endif %}
             </td>
             <td>

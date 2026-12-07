@@ -1011,8 +1011,251 @@ def reset_quiz(request):
     
     return redirect('ses598_quiz')
 
+# Interstellar-docking thread for SES 598: one thought experiment per module, in-class questions per week.
+# 'answer' is the index of the correct option; the template shows it to staff only.
+INTRO = (
+    'Weekly thought experiment: <b>Interstellar docking</b>. An aquatic robot (xudrone) docks under a boat '
+    '(otter_k) that spins in place at 10 deg/s, guided only by its up-looking camera and a QP controller, in the '
+    'Kiwanis Lake digital twin. Each week asks what that week\'s theory says about the mission, and what changes '
+    'when the pool becomes orbit (rendezvous with a spinning spacecraft) or a neutral-buoyancy tank (the analogue '
+    'used to design xudrone). The banner at the top of this page shows the same manoeuvre in orbit: a spacecraft '
+    'docking with a spinning station in the lab\'s moonfall lunar-orbit twin.'
+)
+
+INTERSTELLAR = {
+    'State estimation and Controls': {
+        'thought_experiment': (
+            '<b>Matching a spin you cannot copy.</b> xudrone cannot hover or turn in place, so it cannot roll to match '
+            'the boat as the Ranger does in the film. (w1) Write the boat\'s state for a camera-only Kalman filter: '
+            'which states are measured, which only observable through the model? (w2) Pose the docking as receding-'
+            'horizon control in the boat\'s rotating frame: reference, inputs, limits, and a constraint that keeps the '
+            'boat in the camera\'s view. Which constraints must be soft, and why? (w3) Replace the water dynamics with '
+            'the Clohessy-Wiltshire equations of orbital relative motion: which terms appear, which disappear?'
+        ),
+        'mcq': [
+            {'week': 1, 'q': 'The filter tracks the boat as (x, y, heading, yaw rate) with a constant-rate model, but the '
+                             'camera measures only position and heading. Is the yaw rate observable?',
+             'options': ['No: it is never measured directly',
+                         'Yes: successive heading measurements constrain it through the process model',
+                         'Only with a gyro on the boat',
+                         'Only while a tag is in view'],
+             'answer': 1},
+            {'week': 1, 'q': 'With no measurements for a while (the camera coasts), the filter\'s position covariance:',
+             'options': ['stays constant', 'grows', 'shrinks', 'drops to zero'],
+             'answer': 1},
+            {'week': 2, 'q': 'xudrone holds a fixed point 1.2 m from the spin axis of a boat turning at 10 deg/s. In the '
+                             'pool frame its required acceleration is about:',
+             'options': ['zero', '0.037 m/s^2 toward the axis', '0.21 m/s^2 sideways', '0.037 m/s^2 away from the axis'],
+             'answer': 1},
+            {'week': 2, 'q': 'Why is the camera-view constraint soft (penalised slack) rather than hard?',
+             'options': ['Soft constraints solve faster',
+                         'A disturbance can push the state where no input satisfies a hard constraint, the QP becomes '
+                         'infeasible, and there is no command at all',
+                         'The solver cannot handle hard constraints',
+                         'Soft constraints guarantee the global optimum'],
+             'answer': 1},
+            {'week': 3, 'q': 'In the Clohessy-Wiltshire model, a small radial offset with zero relative velocity and no '
+                             'thrust leads to:',
+             'options': ['no motion', 'a secular along-track drift', 'decay, because of damping', 'purely radial oscillation'],
+             'answer': 1},
+            {'week': 3, 'q': 'Which part of xudrone\'s error model has no counterpart in orbit?',
+             'options': ['linear drag damping', 'the input matrix', 'the position state', 'the disturbance input'],
+             'answer': 0},
+        ],
+    },
+    'Computer Vision and 3D Reconstruction': {
+        'thought_experiment': (
+            '<b>One camera, two pontoons and a tag that lies.</b> Widening xudrone\'s up camera from 1.2 to 2.0 rad kept '
+            'the dock in view but made tags 2.3x smaller in pixels. Early on, the deck tag was read a half turn off in '
+            'every frame. (w4) Why can a planar fiducial give two poses with nearly the same reprojection, and how would '
+            'you choose between them? (w5) A pontoon edge back-projected onto a known plane: which pose components does '
+            'it fix, which not? What did the wider lens buy, and what did it cost?'
+        ),
+        'mcq': [
+            {'week': 4, 'q': 'A 640 px wide pinhole camera with a 2.0 rad horizontal field of view has a focal length of '
+                             'about:',
+             'options': ['205 px', '320 px', '467 px', '640 px'],
+             'answer': 0},
+            {'week': 4, 'q': 'Pose from one square tag gives 8 measurements (4 corners) for 6 unknowns. Why is its '
+                             'reprojection error a weak check?',
+             'options': ['The tag is too small to measure',
+                         'Only 2 constraints are redundant, so even a wrong (flipped) pose can reproject almost perfectly',
+                         'Reprojection error ignores lens distortion',
+                         'Corner detection is exact'],
+             'answer': 1},
+            {'week': 5, 'q': 'A straight pontoon edge back-projected onto the known pontoon plane constrains the pontoon\'s:',
+             'options': ['full 3D pose',
+                         'lateral offset and heading, but not its position along its own axis unless an end is visible',
+                         'heading only',
+                         'depth only'],
+             'answer': 1},
+            {'week': 5, 'q': 'Two pose candidates for a planar target that appear as near-mirror images about the line of '
+                             'sight are most likely to be confused when the target is:',
+             'options': ['large in the image and strongly tilted', 'small in the image and nearly fronto-parallel',
+                         'in colour', 'close to the image centre'],
+             'answer': 1},
+        ],
+    },
+    'Scene Representation, View Synthesis, and Scene Analysis': {
+        'thought_experiment': (
+            '<b>What does the robot need to know about the boat?</b> The tracker models the boat as two line segments plus '
+            'tag poses. Compare that with a CAD mesh (render and compare), a NeRF or Gaussian splat of the boat, and a '
+            'keypoint network trained on renders (as in spacecraft pose challenges). Which gives a covariance a filter '
+            'can use? Which survives lighting change? Which still works on a non-cooperative satellite with no tags?'
+        ),
+        'mcq': [
+            {'week': 6, 'q': 'For a pose estimate that feeds a Kalman filter, the most important property of the '
+                             'measurement is:',
+             'options': ['photorealism', 'a usable uncertainty (covariance)', 'vertex count', 'colour fidelity'],
+             'answer': 1},
+            {'week': 6, 'q': 'A non-cooperative spacecraft has no fiducials but a known CAD model. The standard approach is:',
+             'options': ['AprilTag PnP', 'matching edges or keypoints against the model (often learned on rendered images)',
+                         'GPS', 'stereo depth only'],
+             'answer': 1},
+            {'week': 6, 'q': 'A pose network trained on synthetic renders fails on lab images under sun-like lighting '
+                             'mainly because of:',
+             'options': ['a different image resolution', 'a domain gap in appearance between training and test images',
+                         'too many classes', 'the loss function'],
+             'answer': 1},
+        ],
+    },
+    'Sampling Strategies and Information Theory': {
+        'thought_experiment': (
+            '<b>When should the robot look?</b> In the close the pontoons are too near to fit and tags appear only now '
+            'and then; the tracker coasts for seconds, then a fix shifts the reference. Treat each fix as information: '
+            'what is a tag fix worth against an outline fit? How would you pick the field of view, or bend the approach, '
+            'to learn the spin rate fastest, and what does that cost in time on the circle?'
+        ),
+        'mcq': [
+            {'week': 7, 'q': 'For a linear-Gaussian measurement, the expected information gain about the state is:',
+             'options': ['1/2 (log det P_prior - log det P_post)', 'the trace of the measurement noise',
+                         'the measurement\'s magnitude', 'the number of pixels'],
+             'answer': 0},
+            {'week': 7, 'q': 'Spending more turns on the matched circle before closing trades:',
+             'options': ['nothing', 'lower uncertainty in spin rate and pose against time, energy and exposure',
+                         'only energy against time', 'accuracy against sensor noise'],
+             'answer': 1},
+            {'week': 7, 'q': 'A wider lens sees the target more often but in fewer pixels. In information terms it trades:',
+             'options': ['measurement rate against per-measurement precision', 'colour against depth',
+                         'latency against bandwidth', 'nothing'],
+             'answer': 0},
+        ],
+    },
+    'Digital and Cyber-Physical Twins': {
+        'thought_experiment': (
+            '<b>Oracle debt and the analogue ledger.</b> List everything the simulator tells xudrone that a real robot '
+            'could not know (depth, the waterline, the boat\'s telemetry, the true weld gate). For each, name the real '
+            'sensor that replaces it, and say whether it transfers to a neutral-buoyancy tank and to orbit. One episode '
+            'latched on the camera\'s weld gate while the simulator said the dock was 6 cm outside it: who is right, and '
+            'what should flight software that cannot see the truth do about it?'
+        ),
+        'mcq': [
+            {'week': 8, 'q': 'Why must the simulator\'s true poses grade an evaluation but never feed the controller?',
+             'options': ['they are slow',
+                         'it leaks information the robot would not have, so the score measures the simulator, not the robot',
+                         'licensing', 'they are noisy'],
+             'answer': 1},
+            {'week': 8, 'q': 'A neutral-buoyancy tank is a good analogue for orbital proximity operations in:',
+             'options': ['everything', '6-DOF motion and long run times, but not damping (water adds drag and added mass)',
+                         'lighting', 'nothing'],
+             'answer': 1},
+            {'week': 9, 'q': 'An air-bearing flat floor is truer to orbit than a tank in ___, but limited to ___:',
+             'options': ['lighting; 6-DOF', 'near-frictionless (undamped) motion; 3-DOF planar motion',
+                         'buoyancy; 1-DOF', 'communication delay; 2-DOF'],
+             'answer': 1},
+            {'week': 9, 'q': 'Five of six camera-guided latches passed the true weld gate. The honest summary is:',
+             'options': ['an 83% success rate', 'a demonstration: too few trials to state a rate with useful confidence',
+                         'a failure', 'proof the controller is safe'],
+             'answer': 1},
+        ],
+    },
+    'SLAM and Active Perception': {
+        'thought_experiment': (
+            '<b>Keep it in view.</b> The HUD shows the QP plan riding the camera-view bound through most of the match: '
+            'the constraint is active. Is that good or bad? Contrast view-keeping as a constraint with next-best-view as '
+            'an objective. What would happen without the constraint, and how would you put the tracker\'s uncertainty '
+            'into the cost? In orbit the same constraint is a line-of-sight cone, plus the sun angle.'
+        ),
+        'mcq': [
+            {'week': 10, 'q': 'A QP inequality constraint is active at the solution when it:',
+             'options': ['holds with equality (binding)', 'is violated', 'has been removed', 'has positive slack'],
+             'answer': 0},
+            {'week': 10, 'q': 'The view constraint can be linear in this QP because:',
+             'options': ['cameras are linear sensors',
+                         'the nose is locked to the boat\'s heading, so the camera axes over the horizon are known and the '
+                         'field-of-view bounds are linear inequalities in position',
+                         'the solver linearises everything', 'the boat does not move'],
+             'answer': 1},
+            {'week': 11, 'q': 'The main cost of perception-aware planning (keeping the target in view) is:',
+             'options': ['none', 'a smaller feasible set: slower or longer trajectories', 'more sensor noise',
+                         'a larger state'],
+             'answer': 1},
+        ],
+    },
+    'Multi-Robot Coordination and Distributed Learning': {
+        'thought_experiment': (
+            '<b>Two unlike machines agree on a frame.</b> The boat spins and the underwater robot docks. Who leads? What '
+            'must be communicated (spin rate, phase, stop conditions) and what can be sensed? The mission starts from one '
+            'sentence and becomes a two-lane plan. How does the problem change between a cooperative target (a station '
+            'docking) and a silent one (debris capture)? What should the robot do if the link drops mid-close?'
+        ),
+        'mcq': [
+            {'week': 12, 'q': 'A rendezvous target is called cooperative when it:',
+             'options': ['is large', 'supports the approach (fiducials or reflectors, attitude control, communication)',
+                         'is in low orbit', 'is not rotating'],
+             'answer': 1},
+            {'week': 12, 'q': 'If the boat stops spinning mid-dock without telling the robot, a robust robot should:',
+             'options': ['keep flying the planned circle', 'detect the change in its estimated spin rate and replan or go around',
+                         'attach at once', 'surface'],
+             'answer': 1},
+            {'week': 13, 'q': 'A plan of two vehicle lanes with "start after" dependencies between steps is:',
+             'options': ['a partial-order plan with temporal constraints', 'a total-order plan', 'purely reactive control',
+                         'a bandit policy'],
+             'answer': 0},
+        ],
+    },
+    'Extreme Environment Operations': {
+        'thought_experiment': (
+            '<b>What does a guarantee guarantee?</b> A semidefinite program gives an invariant tube for the tracking error: '
+            '0.77 m, wider than the 0.55 m weld gate, valid only while the controller is unsaturated and the reference '
+            'moves smoothly. One flight broke it when a late camera fix jumped the reference. Write the safety case and '
+            'abort rules for a tank test, then for orbit: what is assumed, what is measured, what is certified? Last: '
+            'autonomous capture of a non-cooperative satellite is dual-use; where would you draw the line in a public '
+            'course project?'
+        ),
+        'mcq': [
+            {'week': 14, 'q': 'An invariant ellipsoid {e : e\'Pe <= 1} for de/dt = Ae + Bw with |w| <= w_max guarantees:',
+             'options': ['e stays inside for any disturbance',
+                         'if e starts inside and the disturbance bound and model hold, e stays inside',
+                         'e converges to zero', 'robustness to actuator saturation'],
+             'answer': 1},
+            {'week': 14, 'q': 'The tube is found by minimising the trace of Q = P^-1 because:',
+             'options': ['it gives the tightest (smallest) ellipsoid', 'it maximises robustness', 'it is faster',
+                         'trace is always convex in alpha'],
+             'answer': 0},
+            {'week': 15, 'q': 'The tube LMI is solved with a line search over the decay rate alpha because:',
+             'options': ['for fixed alpha the condition is an LMI (convex) in Q; jointly in (alpha, Q) it is bilinear',
+                         'alpha must be an integer', 'the solver requires it', 'it makes the tube larger'],
+             'answer': 0},
+            {'week': 15, 'q': 'Which capability is most clearly dual-use in the export-control sense?',
+             'options': ['cooperative docking with a space station',
+                         'autonomous approach and capture of a non-cooperative satellite',
+                         'Kalman filtering', 'view synthesis'],
+             'answer': 1},
+        ],
+    },
+}
+
+
+def add_interstellar(modules):
+    """Attach thought_experiment and mcq to each module by title; returns modules."""
+    for m in modules:
+        m.update(INTERSTELLAR.get(m['title'], {}))
+    return modules
+
+
 def get_ses598_course_data():
-    return {
+    data = {
         'course_info': {
             'title': 'SES 598: Space Robotics and AI',
             'semester': [
@@ -1317,7 +1560,7 @@ def get_ses598_course_data():
             },
             'Class Participation': {
                 'percentage': 10,
-                'description': 'Active participation in class discussions, group activities, and engagement with course material.'
+                'description': 'Active participation in class discussions, group activities, and engagement with course material and the weekly Interstellar thought experiment.'
             }
         },
         'tutorials': {
@@ -1425,6 +1668,9 @@ def get_ses598_course_data():
             }
         ]
     }
+    add_interstellar(data['modules'])
+    data['interstellar_intro'] = INTRO
+    return data
 
 def ses598_course_view(request):
     """View function for the SES598 course page"""
