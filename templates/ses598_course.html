@@ -3,11 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>{{ syllabus.course_info.title }} · DREAMS Laboratory</title>
 <link rel="stylesheet" href="https://dreams-lab.github.io/css/site.css">
 <link rel="icon" href="https://dreams-lab.github.io/img/logo.png">
 <style>
 /* Page-specific parts; the palette, type and layout come from site.css above. */
+
+/* Always dark, like the DeepGIS page: the banner and clips are space imagery. */
+:root {
+  color-scheme: dark;
+  --bg: #0c0d10;
+  --bg-2: #131519;
+  --fg: #e7e4de;
+  --fg-2: #a8a49c;
+  --dim: #6d6a64;
+  --rule: #23262c;
+  --accent: #f0b429;
+  --accent-2: #ffc966;
+}
 
 .course-header { padding: 1rem 0 0; }
 .course-header h1 { margin-bottom: 1.4rem; }
@@ -115,10 +129,6 @@ table.syllabus {
 .difficulty-beginner { color: #7bc47f; }
 .difficulty-intermediate { color: var(--accent-2); }
 .difficulty-advanced { color: #e5735f; }
-@media (prefers-color-scheme: light) {
-  .difficulty-beginner { color: #2e7d32; }
-  .difficulty-advanced { color: #b3261e; }
-}
 
 .subhead {
   font-size: .8rem; text-transform: uppercase; letter-spacing: .12em;
