@@ -1014,25 +1014,19 @@ def reset_quiz(request):
 # Interstellar-docking thread for SES 598, set in the moonfall lunar-orbit twin: one thought experiment per module,
 # in-class questions per week. 'answer' is the index of the correct option; the template shows it to staff only.
 INTRO = (
-    'Weekly thought experiment: <b>Interstellar docking</b>. In the lab\'s moonfall digital twin, two small '
-    'spacecraft fly in a 100 km lunar orbit with unmodified PX4 autopilots in the loop. A chaser starts 10 m behind a '
-    'station that spins about its docking axis at up to 15 deg/s, finds it by a tag on its side, moves under the '
-    'docking port, matches the spin and docks, guided only by its cameras. Each week asks what that week\'s theory '
-    'says about the mission. The clip below is one complete run.'
+    "Weekly thought experiment: <b>Interstellar docking</b>. In the lab's moonfall twin, a small "
+    'spacecraft finds a station spinning at up to 15 deg/s in lunar orbit, matches its spin and docks, '
+    "using only its cameras and a stock PX4 autopilot. Each week rereads that mission through the week's "
+    'theory.'
 )
 
 INTERSTELLAR = {
     'State estimation and Controls': {
         'thought_experiment': (
-            '<b>Matching a spin, Endurance-style.</b> The chaser is fully actuated: sixteen cold-gas nozzles give it '
-            'independent force and torque, so it can sit on the station\'s spin axis and turn in place, as the Ranger '
-            'does in the film. (w1) Write the station\'s state for a camera-only filter (relative position and '
-            'velocity, docking axis, spin phase and rate): which states are measured, which are observable only '
-            'through the model? Why does the filter take the chaser\'s own velocity as an input? (w2) Show that for a '
-            'spin about the docking axis the position reference needs no centripetal feed-forward. When would it, and '
-            'when would a PD law stop being enough, so that you need a QP or MPC? (w3) Write the Clohessy-Wiltshire '
-            'equations for the twin: what force does the station feel at the reference point, and the chaser 1.5 m '
-            'below it? How far would the chaser drift in one orbit if it stopped thrusting?'
+            "<b>Matching a spin, Endurance-style.</b> (w1) Which of the station's states does the camera "
+            'measure, and which only the model reveals? (w2) Why does a chaser on the spin axis need no '
+            'centripetal term, and when would a PD law need a QP instead? (w3) How far does it drift in one '
+            'orbit if it stops thrusting?'
         ),
         'mcq': [
             {'week': 1, 'q': 'The filter tracks the station\'s spin phase and spin rate with a constant-rate model, but '
@@ -1072,13 +1066,9 @@ INTERSTELLAR = {
     },
     'Computer Vision and 3D Reconstruction': {
         'thought_experiment': (
-            '<b>Three tags under a spinning plate, one on its side.</b> The up camera has a 1.6 rad lens; three '
-            'AprilTags (14 cm and 2 x 5 cm) sit on the station\'s belly, and one 25 cm tag on its side faces the '
-            'approaching chaser only once per turn. (w4) Why can a single planar tag give two poses with nearly the '
-            'same reprojection error, and how would you choose between them? Why does a fix from all three tags not '
-            'have this problem? (w5) The error model says spin phase is the best-observed quantity and out-of-plane '
-            'tilt the worst. Derive why, and compute how far a 3.5 deg tilt error moves the inferred docking port from '
-            'the 1.5 m hold point. Why are several tags spread over the plate better than one large tag?'
+            '<b>Three tags under a spinning plate.</b> (w4) Why can one planar tag give two poses, and why do '
+            'three tags not? (w5) Why is tilt the worst-observed angle, and what does a 3.5 deg tilt error '
+            'cost at the 1.5 m hold point?'
         ),
         'mcq': [
             {'week': 4, 'q': 'A 640 px wide pinhole camera with a 1.6 rad horizontal field of view has a focal length of '
@@ -1106,11 +1096,9 @@ INTERSTELLAR = {
     },
     'Scene Representation, View Synthesis, and Scene Analysis': {
         'thought_experiment': (
-            '<b>What does the chaser need to know about the station?</b> The tracker models the station as a few tag '
-            'poses on a known plate. Compare that with a CAD mesh (render and compare), a NeRF or Gaussian splat of the '
-            'station, and a keypoint network trained on renders (as in spacecraft pose challenges). Which gives a '
-            'covariance a filter can use? Which survives the hard light and deep shadow of lunar orbit? Which still '
-            'works on a non-cooperative satellite with no tags?'
+            '<b>What does the chaser need to know about the station?</b> Compare tags on a known plate with a '
+            'CAD mesh, a NeRF or splat, and a learned keypoint net: which gives a usable covariance, survives '
+            'lunar lighting, and works on a target with no tags?'
         ),
         'mcq': [
             {'week': 6, 'q': 'For a pose estimate that feeds a Kalman filter, the most important property of the '
@@ -1130,11 +1118,9 @@ INTERSTELLAR = {
     },
     'Sampling Strategies and Information Theory': {
         'thought_experiment': (
-            '<b>When should the chaser look?</b> On the approach, the side tag is readable for only part of each spin '
-            'turn, and the chaser advances only while its last fix is fresh. In the close, the last 9 cm are flown '
-            'blind. Treat each fix as information: what is a three-tag fix worth against a one-tag fix? How would you '
-            'choose the camera fields of view, or schedule the close, to learn the spin rate fastest and keep the blind '
-            'coast short, and what does each choice cost in time?'
+            '<b>When should the chaser look?</b> The side tag is readable for part of each turn, and the last '
+            '9 cm are flown blind. What is a three-tag fix worth against a one-tag fix, and how would you '
+            'choose the cameras to learn the spin rate fastest?'
         ),
         'mcq': [
             {'week': 7, 'q': 'For a linear-Gaussian measurement, the expected information gain about the state is:',
@@ -1153,12 +1139,9 @@ INTERSTELLAR = {
     },
     'Digital and Cyber-Physical Twins': {
         'thought_experiment': (
-            '<b>Oracle debt.</b> List everything the twin gives the chaser that a spacecraft in lunar orbit would not '
-            'have: GPS fused into PX4\'s estimator, an accelerometer that reads 1 g, an ideal camera, a fixed sun. For '
-            'each, name the flight sensor or method that replaces it, and say whether an air-bearing table in a lab '
-            'would reproduce it. In the twin, tilting the chaser corrupted PX4\'s yaw estimate: is that an artefact of '
-            'the twin, or a lesson for flight? One run welded on its estimate while the truth put it 7.7 cm off: who '
-            'was right, and what should flight software that cannot see the truth do about it?'
+            '<b>Oracle debt.</b> The twin gives the chaser GPS, an accelerometer that reads 1 g, an ideal '
+            'camera and a fixed sun. Name what replaces each in flight. One run docked on its estimate while '
+            'the truth put it 7.7 cm off: what should flight software do about that?'
         ),
         'mcq': [
             {'week': 8, 'q': 'Why must the simulator\'s true poses grade an evaluation but never feed the controller?',
@@ -1185,12 +1168,9 @@ INTERSTELLAR = {
     },
     'SLAM and Active Perception': {
         'thought_experiment': (
-            '<b>Keep it in view, or back out.</b> Below 0.26 m the up camera sees no tag, and the chaser closes the '
-            'last 9 cm on its filter. One approach run latched blind at 14.5 cm, which led to a guard that backs out to '
-            'where the tags are visible again. On the approach, a 47 to 58 deg gap between the two cameras is crossed '
-            'on PX4\'s velocity alone. Contrast keeping the target in view (a constraint, or a second camera) with '
-            'bounding how long you may fly without it (a certificate). How would you put the filter\'s uncertainty '
-            'into the guidance? In flight the same question adds the sun angle.'
+            '<b>Keep it in view, or back out.</b> The chaser is blind in a 47-58 deg handover and for the '
+            'last 9 cm. Compare keeping the target in view (a constraint or a second camera) with bounding '
+            'how long it may fly without it.'
         ),
         'mcq': [
             {'week': 10, 'q': 'The tags leave the image at 0.26 m stand-off, and the chaser closes at 4 cm/s to the '
@@ -1210,12 +1190,9 @@ INTERSTELLAR = {
     },
     'Multi-Robot Coordination and Distributed Learning': {
         'thought_experiment': (
-            '<b>Two craft agree on a frame.</b> The station spins and holds its position; the chaser docks. Who leads? '
-            'What must be communicated (spin rate, phase, abort conditions) and what can be sensed? In the twin the '
-            'mission starts from one sentence in a chat panel, "execute interstellar mission": a language model '
-            'proposes, the operator confirms, and a deterministic parser compiles the command. How does the problem '
-            'change between a cooperative target (a station) and a silent one (debris capture)? What should the '
-            'chaser do if the link drops mid-close?'
+            '<b>Two craft agree on a frame.</b> What must the station tell the chaser, and what can the '
+            'chaser sense? How does the problem change for a silent target such as debris, and what should '
+            'the chaser do if the link drops mid-close?'
         ),
         'mcq': [
             {'week': 12, 'q': 'A rendezvous target is called cooperative when it:',
@@ -1238,13 +1215,10 @@ INTERSTELLAR = {
     },
     'Extreme Environment Operations': {
         'thought_experiment': (
-            '<b>What does a guarantee guarantee?</b> A semidefinite program bounds the region the tracking error cannot '
-            'leave, from disturbances measured in flown logs. With PX4\'s motor floor in place the tube is 3.3 cm '
-            'sideways and 4.5 cm vertically, and no blind coast can be certified. Dithering small commands shrinks it '
-            'to 2.3 and 1.7 cm and certifies a 2.9 cm latch gate and a 3.0 s coast. Recomputed from the run flown '
-            'with those values, the certified coast came out at 2.2 s, and that run coasted 2.25 s. Write the safety case and abort rules for flight: '
-            'what is assumed, what is measured, what is certified? Last: autonomous capture of a non-cooperative '
-            'satellite is dual-use; where would you draw the line in a public course project?'
+            '<b>What does a guarantee guarantee?</b> A semidefinite program certifies a 3.0 s blind coast '
+            'once small thrust commands are dithered; recomputed from the run flown with that bound, it '
+            'certifies only 2.2 s. What is assumed, measured and certified, and where should a public course '
+            'stop on capturing satellites that do not cooperate?'
         ),
         'mcq': [
             {'week': 14, 'q': 'An invariant ellipsoid {e : e\'Pe <= 1} for de/dt = Ae + Bw with |w| <= w_max guarantees:',
