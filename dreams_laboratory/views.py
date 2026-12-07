@@ -1011,6 +1011,36 @@ def reset_quiz(request):
     
     return redirect('ses598_quiz')
 
+# Learning outcomes for SES 598. In get_ses598_course_data(): data['outcomes_intro'] = OUTCOMES_INTRO,
+# data['outcomes'] = OUTCOMES, data['outcomes_careers'] = OUTCOMES_CAREERS.
+OUTCOMES_INTRO = (
+    'SES 598 prepares students for <b>Physical AI</b>: systems that sense, decide and act in the physical world, '
+    'from robots and drones to spacecraft. By the end of the course, students will be able to:'
+)
+
+OUTCOMES = [
+    {'title': 'Estimate state under uncertainty.',
+     'text': 'Model dynamics and sensors, and build and tune Kalman and particle filters.'},
+    {'title': 'Design feedback control.',
+     'text': 'Compare PID, LQR and model predictive control, and know when constraints call for an optimizer.'},
+    {'title': 'Recover pose and 3D structure from images.',
+     'text': 'Apply camera models, PnP, structure from motion and SLAM, and state the accuracy of the result.'},
+    {'title': 'Decide what to measure.',
+     'text': 'Use information gain, bandits and Bayesian optimization to sample under a budget.'},
+    {'title': 'Validate autonomy in digital twins.',
+     'text': 'Test in simulation, grade against ground truth, and report failures as well as successes.'},
+    {'title': 'Coordinate robots and argue safety.',
+     'text': 'Design decentralized strategies, and state what is assumed, measured and guaranteed.'},
+    {'title': 'Ship a working system.',
+     'text': 'Build, test and document an end-to-end autonomous robot as a team, in ROS 2 and PX4.'},
+]
+
+OUTCOMES_CAREERS = (
+    'These are the skills behind roles in perception, state estimation, guidance, navigation and control (GNC), '
+    'simulation and robot software, practiced with ROS 2, PX4, Gazebo and Python.'
+)
+
+
 # Interstellar-docking thread for SES 598, set in the moonfall lunar-orbit twin: one thought experiment per module,
 # in-class questions per week. 'answer' is the index of the correct option; the template shows it to staff only.
 INTRO = (
@@ -1668,6 +1698,9 @@ def get_ses598_course_data():
     }
     add_interstellar(data['modules'])
     data['interstellar_intro'] = INTRO
+    data['outcomes_intro'] = OUTCOMES_INTRO
+    data['outcomes'] = OUTCOMES
+    data['outcomes_careers'] = OUTCOMES_CAREERS
     return data
 
 def ses598_course_view(request):
