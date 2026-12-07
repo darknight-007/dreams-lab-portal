@@ -1013,10 +1013,7 @@ def reset_quiz(request):
 
 # Learning outcomes for SES 598. In get_ses598_course_data(): data['outcomes_intro'] = OUTCOMES_INTRO,
 # data['outcomes'] = OUTCOMES, data['outcomes_careers'] = OUTCOMES_CAREERS.
-OUTCOMES_INTRO = (
-    'SES 598 prepares students for <b>Physical AI</b>: systems that sense, decide and act in the physical world, '
-    'from robots and drones to spacecraft. By the end of the course, students will be able to:'
-)
+OUTCOMES_INTRO = 'By the end of the course, students will be able to:'
 
 OUTCOMES = [
     {'title': 'Estimate state under uncertainty.',
@@ -1295,7 +1292,7 @@ def get_ses598_course_data():
             'instructor': 'Dr. Jnaneshwar Das',
             'office_hours': 'TBD',
             'contact': 'jdas5@asu.edu',
-            'description': 'This course provides a comprehensive introduction to robotic exploration and AI-driven mapping and sampling techniques, tailored for space exploration and earth observation. Students will gain expertise in key areas such as computer vision, Simultaneous Localization and Mapping (SLAM), multi-robot coordination, and operations in extreme environments. The curriculum emphasizes a strong theoretical foundation leading up to real-world implementation, combining lectures with hands-on projects using mobility autonomy systems, including autonomous ground, aerial, and aquatic robots available as digital twins and physically in the <a href="https://dreams-lab.github.io/#assets" target="_blank" rel="noopener">DREAMS Laboratory</a>. The course culminates in a group-based final project, where students design and demonstrate end-to-end robotic systems for space exploration, planetary science, and earth observation.',
+            'description': 'Robotics plus AI is <b>Physical AI</b>: machines that sense, decide and act in the physical world. SES 598 teaches it for space exploration and Earth observation. Students learn state estimation and control, computer vision and SLAM, information-driven sampling, multi-robot coordination, and operations in extreme environments, with theory first and implementation after. Hands-on work uses autonomous ground, aerial and aquatic robots, as digital twins and as hardware in the <a href="https://dreams-lab.github.io/#assets" target="_blank" rel="noopener">DREAMS Laboratory</a>. The course ends with a team project: an end-to-end autonomous system for space exploration, planetary science or Earth observation.',
             'quiz_info': 'Try the Space Robotics and AI Proficiency Quiz!'
         },
         'course_materials': {
