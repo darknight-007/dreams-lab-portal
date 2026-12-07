@@ -1164,7 +1164,7 @@ INTERSTELLAR = {
              'answer': 0},
         ],
     },
-    'Digital and Cyber-Physical Twins': {
+    'Digital Twins, World Models and Mission Operations': {
         'thought_experiment': (
             '<b>Oracle debt.</b> The twin gives the chaser GPS, an accelerometer that reads 1 g, an ideal '
             'camera and a fixed sun. Name what replaces each in flight. One run docked on its estimate while '
@@ -1336,10 +1336,10 @@ MOONBASE = {
         'propellant budget and half the base in shadow, how would you choose the views instead, and what must a '
         'view add to be worth a hop?'
     ),
-    'Digital and Cyber-Physical Twins': (
-        '<b>Oracle debt, on the ground.</b> In the twin both vehicles navigate on Gazebo truth fed in as '
-        '&ldquo;vision&rdquo;, the IMUs read 1 g while bodies fall at 1.62 m/s<sup>2</sup>, and the base is a '
-        'CAD model. Name what replaces each in flight, and how you would grade a run with no truth.'
+    'Digital Twins, World Models and Mission Operations': (
+        '<b>A base the map remembers.</b> Turn the hopper\'s 12 survey views into a scene graph of the base: '
+        'modules, airlock, arrays, apron. Which relations does one view settle, and which need several? If the '
+        'next survey misses an array, when should the world model doubt the array rather than the shadow?'
     ),
     'SLAM and Active Perception': (
         '<b>When SLAM runs backwards.</b> On smooth regolith the rover\'s lidar odometry moved 1.6 m the wrong '
@@ -1509,13 +1509,55 @@ def get_ses598_course_data():
                     'url': 'https://proceedings.neurips.cc/paper/2019/file/85353d3b2f39b9c9b5ee3576578c04b7-Paper.pdf'
                 }
             ],
-            'Digital and Cyber-Physical Twins': [
+            'Digital Twins, World Models and Mission Operations': [
                 {
                     'title': 'Virtual Shake Robot: Simulating Dynamics of Precariously Balanced Rocks for Overturning and Large-displacement Processes',
                     'authors': 'Chen, Z., Arrowsmith, R., Das, J., Wittich, C., Madugo, C., Kottke, A.',
                     'venue': 'Seismica 2024',
                     'url': 'https://seismica.library.mcgill.ca/article/view/692',
                     'citation': '@article{chen2024virtual, title={Virtual Shake Robot: Simulating Dynamics of Precariously Balanced Rocks for Overturning and Large-displacement Processes}, author={Chen, Z. and Arrowsmith, R. and Das, J. and Wittich, C. and Madugo, C. and Kottke, A.}, journal={Seismica}, volume={3}, number={1}, year={2024}, doi={10.26443/seismica.v3i1.692}}'
+                },
+                {
+                    'title': 'DeepGIS: A Geospatial Mission Operations System with a Spatiotemporal World Model',
+                    'authors': 'Das, J.',
+                    'venue': 'DeepGIS technical report, 2026',
+                    'url': 'https://github.com/DREAMS-lab/deepgis/blob/master/manuscripts/deepgis-techreport/deepgis_techreport.pdf'
+                },
+                {
+                    'title': 'OpenUAV Cloud Testbed: a Collaborative Design Studio for Field Robotics',
+                    'authors': 'Anand, H., Rees, S.A., Chen, Z., Jose, A., Bearman, S., Antervedi, P., Das, J.',
+                    'venue': 'IEEE CASE 2021',
+                    'url': 'https://arxiv.org/abs/1910.00739'
+                },
+                {
+                    'title': 'The Digital Twin Paradigm for Future NASA and U.S. Air Force Vehicles',
+                    'authors': 'Glaessgen, E.H., Stargel, D.S.',
+                    'venue': 'AIAA SDM Conference 2012',
+                    'url': 'https://ntrs.nasa.gov/citations/20120008178'
+                },
+                {
+                    'title': '3D Scene Graph: A Structure for Unified Semantics, 3D Space, and Camera',
+                    'authors': 'Armeni, I., He, Z.-Y., Gwak, J., Zamir, A.R., Fischer, M., Malik, J., Savarese, S.',
+                    'venue': 'ICCV 2019',
+                    'url': 'https://arxiv.org/abs/1910.02527'
+                },
+                {
+                    'title': 'Hydra: A Real-time Spatial Perception System for 3D Scene Graph Construction and Optimization',
+                    'authors': 'Hughes, N., Chang, Y., Carlone, L.',
+                    'venue': 'RSS 2022',
+                    'url': 'https://arxiv.org/abs/2201.13360'
+                },
+                {
+                    'title': 'World Models',
+                    'authors': 'Ha, D., Schmidhuber, J.',
+                    'venue': 'arXiv 2018 (NeurIPS 2018 as Recurrent World Models Facilitate Policy Evolution)',
+                    'url': 'https://arxiv.org/abs/1803.10122'
+                },
+                {
+                    'title': 'Cosmos World Foundation Model Platform for Physical AI',
+                    'authors': 'NVIDIA',
+                    'venue': 'arXiv 2025',
+                    'url': 'https://arxiv.org/abs/2501.03575'
                 }
             ],
             'Control and Planning': [
@@ -1613,14 +1655,24 @@ def get_ses598_course_data():
             },
             {
                 'week': '8-9 (Mar 17-Mar 30)',
-                'title': 'Digital and Cyber-Physical Twins',
+                'title': 'Digital Twins, World Models and Mission Operations',
                 'topics': [
-                    'Decision support systems, geographic information systems (GIS), and digital twins',
-                    'Self-supervised learning of stochastic dynamical processes with physical twins',
-                    'Case study - earthquake geology: Virtual shake robot and particle dynamical studies',
-                    'Closing the loop on model improvement with cyber-physical twins'
+                    'The DeepGIS and OpenUAV ecosystem: browser-run Gazebo and PX4 twins, and a geospatial '
+                    'mission operations system for field science and exploration',
+                    'Worlds: building a twin from real data (terrain models, orthomosaics, assets, light and '
+                    'gravity) and what each simplification costs; lunar south pole and lunar orbit now, Earth '
+                    'field sites next',
+                    'Scene graphs: objects, places and their relations, fused from several detectors under one taxonomy',
+                    'World models: beliefs about what exists, and since when, kept as evidence in a factor graph; '
+                    'contrast with learned video world models',
+                    'Exploration with mission operations tools: plain-language requests become typed, checked '
+                    'actions, a person confirms every command, and robot readings are registered back into the world model',
+                    'Case study - earthquake geology: Virtual Shake Robot and ShakeBot, closing the loop on model '
+                    'improvement with cyber-physical twins'
                 ],
-                'assignment': 'Exercise: Virtual Shake Robot and ShakeBot cyber-physical twin experiments (not graded)'
+                'assignment': 'Exercise (not graded): plan an exploration mission in a DeepGIS world, fly it in an '
+                              'OpenUAV twin, and compare what the robot saw with the world model; Virtual Shake '
+                              'Robot and ShakeBot cyber-physical twin experiments'
             },
             {
                 'week': '10-11 (Mar 31-Apr 13)',
