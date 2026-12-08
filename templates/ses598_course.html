@@ -41,7 +41,7 @@
   text-transform: lowercase; letter-spacing: .08em; font-size: .72rem;
 }
 
-.description { max-width: var(--measure); color: var(--fg-2); }
+.description { color: var(--fg-2); }
 .description p { font-size: 1.02rem; }
 
 .callout {
@@ -165,9 +165,13 @@ p.thread { margin: 0 0 1rem; }
 .worlds .mission { margin: 0 0 .5rem; }
 .reel video { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: #000; }
 .worlds .later { font-family: var(--mono); font-size: .75rem; color: var(--dim); margin: 0; }
+@media (min-width: 900px) {
+  .worlds { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.4rem; align-items: start; }
+  .worlds .later { grid-column: 1 / -1; }
+}
 .syllabus .thought + .thought { margin-top: .5rem; }
-.outcomes-lead { max-width: var(--measure); margin: 0 0 .9rem; color: var(--fg-2); }
-.outcomes { max-width: var(--measure); margin: 0 0 1rem; padding-left: 1.5rem; color: var(--fg-2); }
+.outcomes-lead { margin: 0 0 .9rem; color: var(--fg-2); }
+.outcomes { margin: 0 0 1rem; padding-left: 1.5rem; color: var(--fg-2); }
 .outcomes li { margin: 0 0 .45rem; }
 .outcomes b, .outcomes-lead b { color: var(--fg); }
 </style>
@@ -185,7 +189,7 @@ p.thread { margin: 0 0 1rem; }
       <li><a href="#schedule">schedule</a></li>
       <li><a href="#resources">resources</a></li>
       <li><a href="#tutorials">tutorials</a></li>
-      <li><a href="https://github.com/DREAMS-lab/ses598-space-robotics-and-ai-2026">2026 course materials</a></li>
+      <li><a href="https://github.com/DREAMS-lab/ses598-space-robotics-and-ai-2026">Spring 2026 materials</a></li>
     </ul>
   </nav>
 </div>
@@ -451,6 +455,14 @@ p.thread { margin: 0 0 1rem; }
                   <li><a href="#paper-decentralized-cooperative-stochastic-bandits">Decentralized Cooperative Bandits</a></li>
                 </ul>
               {% endif %}
+              {% if module.lab %}
+                <span class="label">lab reports &amp; results</span>
+                <ul>
+                  {% for item in module.lab %}
+                  <li><a href="{{ item.url }}"{% if item.external %} target="_blank" rel="noopener"{% endif %}>{{ item.text }}</a></li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
             </td>
           </tr>
           {% endfor %}
@@ -462,8 +474,31 @@ p.thread { margin: 0 0 1rem; }
   <section id="resources">
     <div class="section-head">
       <h2>Resources</h2>
-      <p class="meta">books, papers</p>
+      <p class="meta">lab reports, digital twins, books, papers</p>
     </div>
+
+    <h3 class="subhead">Lab technical reports</h3>
+    <ul class="grid">
+      {% for r in syllabus.lab_reports %}
+      <li class="card" id="report-{{ r.key }}">
+        <h4>{{ r.title }}</h4>
+        <span class="meta">{{ r.venue }}</span>
+        <p>{{ r.what }}</p>
+        <p><a href="{{ r.url }}" target="_blank" rel="noopener" class="more">read report →</a></p>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <h3 class="subhead" id="twins">Digital twins</h3>
+    <ul class="grid">
+      {% for t in syllabus.lab_twins %}
+      <li class="card">
+        <h4>{{ t.title }}</h4>
+        <p>{{ t.what }}</p>
+        <p><a href="{{ t.url }}" target="_blank" rel="noopener" class="more">open twin →</a></p>
+      </li>
+      {% endfor %}
+    </ul>
 
     <h3 class="subhead">Recommended books</h3>
     <ul class="grid">
@@ -529,7 +564,7 @@ p.thread { margin: 0 0 1rem; }
 
 <footer class="footer wrap">
   <p class="prov">SES 598 · DREAMS Laboratory · School of Earth and Space Exploration · Arizona State University</p>
-  <p><a href="https://dreams-lab.github.io/">dreams lab</a> · <a href="https://github.com/DREAMS-lab/ses598-space-robotics-and-ai-2026">2026 course materials on GitHub</a> · <a href="https://search.asu.edu/profile/3327973">directory</a></p>
+  <p><a href="https://dreams-lab.github.io/">dreams lab</a> · <a href="https://github.com/DREAMS-lab/ses598-space-robotics-and-ai-2026">Spring 2026 course materials on GitHub</a> · <a href="https://search.asu.edu/profile/3327973">directory</a></p>
 </footer>
 
 </body>

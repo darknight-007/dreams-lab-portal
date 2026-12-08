@@ -1280,7 +1280,8 @@ def add_interstellar(modules):
 
 
 # Worlds for the SES 598 thought experiments: each module's interstellar item (cis-lunar orbit) is followed by a
-# moonbase item (the lunar south pole twin). Earth worlds come later.
+# moonbase item (the lunar south pole twin). The Earth worlds (Locutus, Kiwanis Lake) show their missions
+# here; their weekly thought experiments come later.
 WORLDS_INTRO = (
     "Fifteen weeks in eight modules, from state estimation and control through vision, scene representation, "
     "sampling, digital twins and world models, SLAM, multi-robot coordination and extreme environments. Five "
@@ -1311,12 +1312,112 @@ WORLDS = [
      'poster': '/static/dreams/images/ses598/ses598_moonfall_poster.jpg', 'width': 960, 'height': 294,
      'alt': ("A small spacecraft finds a spinning station by its tags, moves under its docking port, matches the "
              "spin and docks; Gazebo view beside the chaser's camera HUD"),
-     'caption': 'Vision only, PX4 in the loop, one mission at 4&ndash;8&times; speed.',
+     'caption': ('Vision only, PX4 in the loop, one mission at 4&ndash;8&times; speed '
+                 '(<a href="https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/moonfall/media/moonfall_realtime.mp4">real-time run</a>).'),
      'link': 'https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf',
      'link_text': 'tech report'},
+    {'name': 'Locutus', 'place': 'Bishop fault scarp',
+     'mission': ('<b>One sentence, two robots.</b> &ldquo;kestrel, do a 50x50m survey and land on badger, while '
+                 'earth rover explores for 10 mins&rdquo; becomes a four-step plan for a stock PX4 quadrotor and '
+                 'the Earth Rover, from a symbolic planner. Three of five flights of the sentence completed.'),
+     'video': '/static/dreams/images/ses598/ses598_locutus.mp4',
+     'poster': '/static/dreams/images/ses598/ses598_locutus_poster.jpg', 'width': 1280, 'height': 896,
+     'alt': 'Camera fly-around of the Bishop fault scarp world with the kestrel quadrotor and the badger rover',
+     'caption': ('A fly-around of the world, the kestrel quadrotor and the badger rover '
+                 '(<a href="https://github.com/Earth-Innovation-Hub/digital-twins/tree/main/kestrel">twin</a>).'),
+     'link': '#report-substrate', 'link_text': 'tech report'},
+    {'name': 'Kiwanis Lake', 'place': 'Tempe, Arizona',
+     'mission': ('<b>CoRAL joint mission.</b> The otter_k surface vehicle carries the xudrone underwater vehicle '
+                 'docked under its hull. Asked for in the chat as &ldquo;xudrone, undock and fly through hoop and '
+                 'rendezvous with otter_k&rdquo;, the AUV undocks, searches, passes the hoop, meets the boat and '
+                 'docks again.'),
+     'video': '/static/dreams/images/ses598/ses598_kiwanis.mp4',
+     'poster': '/static/dreams/images/ses598/ses598_kiwanis_poster.jpg', 'width': 1280, 'height': 782,
+     'alt': ("An underwater vehicle undocks from a surface vehicle, searches the lake bed, passes a hoop and "
+             "docks again; Gazebo view beside the AUV's camera HUD"),
+     'caption': ("Gazebo beside the AUV's camera HUD "
+                 '(<a href="https://github.com/Earth-Innovation-Hub/digital-twins/tree/main/udrone">twin</a>).'),
+     'link': '#report-coral', 'link_text': 'draft paper'},
 ]
 
-WORLDS_LATER = 'Earth worlds come later: Kiwanis Lake (CoRAL, a boat and an underwater drone) and Locutus (a drone and the Earth rover).'
+WORLDS_LATER = 'Locutus and Kiwanis Lake run the same stack on Earth; their weekly thought experiments come later.'
+
+DT_REPO = 'https://github.com/Earth-Innovation-Hub/digital-twins'
+DEEPGIS_REPO = 'https://github.com/DREAMS-lab/deepgis/blob/master/manuscripts'
+
+# The lab's own reports and twins, in Resources; MODULE_LAB points each module's sidebar at them.
+LAB_REPORTS = [
+    {'key': 'deepgis', 'title': 'DeepGIS: A Geospatial Mission Operations System with a Spatiotemporal World Model',
+     'venue': 'DeepGIS technical report, December 2026',
+     'what': 'The operations side: the world model, the AI pilot, labelling and mission operations on the globe.',
+     'url': DEEPGIS_REPO + '/deepgis-techreport/deepgis_techreport.pdf'},
+    {'key': 'substrate', 'title': 'DREAMS: A Multi-Agent Physical AI Substrate for Missions Across Digital Twin Worlds',
+     'venue': 'DREAMS Lab technical report, December 2026',
+     'what': ('The robot side: one registry and command set across the worlds, a rover that maps and explores '
+              'on command, and one sentence planned and flown by a quadrotor and a rover.'),
+     'url': DEEPGIS_REPO + '/dreams-substrate-techreport/dreams_substrate_techreport.pdf'},
+    {'key': 'tempe', 'title': 'Experiments on the DeepGIS World Model of Tempe, Arizona',
+     'venue': 'DeepGIS technical report, November 2026',
+     'what': ('Land use, detector repeatability, rover field readings, maps for adaptive sampling and a fused '
+              'map of a real city.'),
+     'url': DEEPGIS_REPO + '/tempe-experiments-techreport/tempe_experiments_techreport.pdf'},
+    {'key': 'moonfall', 'title': 'Moonfall-Dreams: A Lunar-Orbit Digital Twin for Vision-Guided Axial Docking with a Spinning Target',
+     'venue': 'Earth Innovation Hub / DREAMS Lab technical report',
+     'what': 'Twin design, dynamics, the perception-action loop, the approach and operations of the cis-lunar docking world.',
+     'url': DT_REPO + '/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf'},
+    {'key': 'coral', 'title': 'CoRAL: Language-Specified Joint Missions of an Autonomous Surface Vehicle and an Autonomous Underwater Vehicle',
+     'venue': 'Earth Innovation Hub / DREAMS Lab, draft paper',
+     'what': 'A spoken joint mission for a boat and an underwater vehicle in the Kiwanis Lake twin, with docking under a spinning boat.',
+     'url': DT_REPO + '/blob/main/papers/coral-preprint/coral_kiwanis.pdf'},
+]
+
+LAB_TWINS = [
+    {'title': 'Locutus: kestrel', 'what': 'Stock PX4 x500 quadrotor with a gimbal camera, on the Bishop fault scarp.',
+     'url': DT_REPO + '/tree/main/kestrel'},
+    {'title': 'Locutus: badger', 'what': 'The Earth Rover trike with lidar SLAM, sharing the Bishop scarp world with kestrel.',
+     'url': DT_REPO + '/tree/main/badger'},
+    {'title': 'Kiwanis Lake: otter_k and xudrone', 'what': 'The CoRAL pair: a surface vehicle and the underwater vehicle docked under it.',
+     'url': DT_REPO + '/tree/main/udrone'},
+    {'title': 'Moonbase: lunar south pole', 'what': 'A rover and the moonfall hopper on LOLA terrain at the Shackleton - de Gerlache ridge.',
+     'url': DT_REPO + '/tree/main/lunar_south_pole'},
+    {'title': 'Cis-lunar orbit: moonfall', 'what': 'A chaser that docks with a spinning station in 100 km lunar orbit, using its cameras.',
+     'url': DT_REPO + '/tree/main/moonfall'},
+    {'title': 'Twin builder', 'what': 'On-demand session twins built from a place on the DeepGIS globe.',
+     'url': DT_REPO + '/tree/main/twin_builder'},
+]
+
+_RESULTS = DT_REPO + '/tree/main/udrone/experiments/results'
+MODULE_LAB = {
+    'State estimation and Controls': [
+        ('Moonfall docking report', '#report-moonfall'),
+        ('CoRAL spin dock under a spinning boat: flights', _RESULTS + '/interstellar_docking_20261205'),
+    ],
+    'Computer Vision and 3D Reconstruction': [
+        ('CoRAL spin dock guided by the up camera: flights', _RESULTS + '/interstellar_vision_20261205'),
+        ('Moonfall report: tag perception', '#report-moonfall'),
+    ],
+    'Scene Representation, View Synthesis, and Scene Analysis': [
+        ('Tempe world model experiments', '#report-tempe'),
+    ],
+    'Sampling Strategies and Information Theory': [
+        ('Tempe report: maps for adaptive sampling', '#report-tempe'),
+    ],
+    'Digital Twins, World Models and Mission Operations': [
+        ('DREAMS substrate report', '#report-substrate'),
+        ('The lab digital twins', '#twins'),
+    ],
+    'SLAM and Active Perception': [
+        ('Substrate report: a rover that maps and explores', '#report-substrate'),
+    ],
+    'Multi-Robot Coordination and Distributed Learning': [
+        ('Substrate report: one sentence, two robots', '#report-substrate'),
+        ('CoRAL: a boat and an underwater vehicle', '#report-coral'),
+    ],
+    'Extreme Environment Operations': [
+        ('Lunar south pole twin', DT_REPO + '/tree/main/lunar_south_pole'),
+        ('Moonfall lunar-orbit report', '#report-moonfall'),
+    ],
+}
 
 MOONBASE = {
     'State estimation and Controls': (
@@ -1367,6 +1468,7 @@ def add_worlds(modules):
     for m in modules:
         items = [('Cis-lunar orbit', m.get('thought_experiment')), ('Moonbase', MOONBASE.get(m['title']))]
         m['thought_experiments'] = [{'world': w, 'text': t} for w, t in items if t]
+        m['lab'] = [{'text': t, 'url': u, 'external': not u.startswith('#')} for t, u in MODULE_LAB.get(m['title'], [])]
     return modules
 
 
@@ -1383,7 +1485,7 @@ def get_ses598_course_data():
             'instructor': 'Dr. Jnaneshwar Das',
             'office_hours': 'TBD',
             'contact': 'jdas5@asu.edu',
-            'description': 'SES 598 introduces robotic exploration and AI-driven mapping and sampling for space exploration and Earth observation. Students learn state estimation and control, computer vision and SLAM, information-driven sampling, multi-robot coordination, and operations in extreme environments, with theory first and implementation after. Hands-on work uses autonomous ground, aerial and aquatic robots, as digital twins and as hardware in the <a href="https://dreams-lab.github.io/#assets" target="_blank" rel="noopener">DREAMS Laboratory</a>. The latter half of the course introduces the <b>Physical AI</b> paradigm, in which robotics and AI come together. Related topics such as imitation learning, reinforcement learning, sim-to-real transfer and vision-language-action models are explored in paper discussions and final projects. The course ends with a team project: an end-to-end autonomous system for space exploration, planetary science or Earth observation.',
+            'description': 'This course introduces robotic exploration and AI-driven mapping and sampling for space exploration and Earth observation. Students learn state estimation and control, computer vision and SLAM, information-driven sampling, multi-robot coordination, and operations in extreme environments, with theory first and implementation after. Hands-on work uses autonomous ground, aerial and aquatic robots, as digital twins and as hardware in the <a href="https://dreams-lab.github.io/#assets" target="_blank" rel="noopener">DREAMS Laboratory</a>. The latter half of the course introduces the <b>Physical AI</b> paradigm, in which robotics and AI come together. Related topics such as imitation learning, reinforcement learning, sim-to-real transfer and vision-language-action models are explored in paper discussions and final projects. The course ends with a team project: an end-to-end autonomous system for space exploration, planetary science or Earth observation.',
             'quiz_info': 'Try the Space Robotics and AI Proficiency Quiz!'
         },
         'prerequisites': [
@@ -1836,6 +1938,8 @@ def get_ses598_course_data():
     data['interstellar_intro'] = INTRO
     add_worlds(data['modules'])
     data['worlds'] = WORLDS
+    data['lab_reports'] = LAB_REPORTS
+    data['lab_twins'] = LAB_TWINS
     data['worlds_intro'] = WORLDS_INTRO
     data['worlds_later'] = WORLDS_LATER
     data['outcomes_intro'] = OUTCOMES_INTRO
