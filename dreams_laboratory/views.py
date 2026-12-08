@@ -1303,7 +1303,7 @@ WORLDS = [
      'caption': ('One mission, asked for in the chat as &ldquo;execute south pole moonbase mission&rdquo;, at '
                  '3&ndash;12&times; speed; Gazebo beside the AR HUD. Navigation is still Gazebo truth: the '
                  'vision version is open work.'),
-     'link': 'https://github.com/Earth-Innovation-Hub/digital-twins/tree/main/lunar_south_pole',
+     'link': 'https://github.com/DREAMS-lab/digital-twins/tree/main/lunar_south_pole',
      'link_text': 'twin'},
     {'name': 'Cis-lunar orbit', 'place': '100 km lunar orbit',
      'mission': ('<b>Interstellar-themed docking.</b> A small spacecraft finds a station spinning at up to 15 deg/s, '
@@ -1313,8 +1313,8 @@ WORLDS = [
      'alt': ("A small spacecraft finds a spinning station by its tags, moves under its docking port, matches the "
              "spin and docks; Gazebo view beside the chaser's camera HUD"),
      'caption': ('Vision only, PX4 in the loop, one mission at 4&ndash;8&times; speed '
-                 '(<a href="https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/moonfall/media/moonfall_realtime.mp4">real-time run</a>).'),
-     'link': 'https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf',
+                 '(<a href="https://github.com/DREAMS-lab/digital-twins/blob/main/moonfall/media/moonfall_realtime.mp4">real-time run</a>).'),
+     'link': 'https://github.com/DREAMS-lab/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf',
      'link_text': 'tech report'},
     {'name': 'Bishop Fault Scarp, CA', 'place': '',
      'mission': ('<b>One sentence, two robots.</b> &ldquo;kestrel, do a 50x50m survey and land on badger, while '
@@ -1324,7 +1324,7 @@ WORLDS = [
      'poster': '/static/dreams/images/ses598/ses598_locutus_poster.jpg', 'width': 1280, 'height': 896,
      'alt': 'Camera fly-around of the Bishop fault scarp world with the kestrel quadrotor and the badger rover',
      'caption': ('A fly-around of the world, the kestrel quadrotor and the badger rover '
-                 '(<a href="https://github.com/Earth-Innovation-Hub/digital-twins/tree/main/kestrel">twin</a>).'),
+                 '(<a href="https://github.com/DREAMS-lab/digital-twins/tree/main/kestrel">twin</a>).'),
      'link': '#report-substrate', 'link_text': 'tech report'},
     {'name': 'Kiwanis Lake', 'place': 'Tempe, Arizona',
      'mission': ('<b><a href="https://github.com/Earth-Innovation-Hub/CoRAL" target="_blank" rel="noopener">CoRAL</a> joint mission.</b> The otter_k surface vehicle carries the xudrone underwater vehicle '
@@ -1336,13 +1336,13 @@ WORLDS = [
      'alt': ("An underwater vehicle undocks from a surface vehicle, searches the lake bed, passes a hoop and "
              "docks again; Gazebo view beside the AUV's camera HUD"),
      'caption': ("Gazebo beside the AUV's camera HUD "
-                 '(<a href="https://github.com/Earth-Innovation-Hub/digital-twins/tree/main/udrone">twin</a>).'),
+                 '(<a href="https://github.com/DREAMS-lab/digital-twins/tree/main/udrone">twin</a>).'),
      'link': '#report-coral', 'link_text': 'draft paper'},
 ]
 
 WORLDS_LATER = 'Bishop Fault Scarp and Kiwanis Lake run the same stack on Earth; their weekly thought experiments come later.'
 
-DT_REPO = 'https://github.com/Earth-Innovation-Hub/digital-twins'
+DT_REPO = 'https://github.com/DREAMS-lab/digital-twins'
 DEEPGIS_REPO = 'https://github.com/DREAMS-lab/deepgis/blob/master/manuscripts'
 
 # The lab's own reports and twins, in Resources; MODULE_LAB points each module's sidebar at them.
