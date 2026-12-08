@@ -1280,7 +1280,7 @@ def add_interstellar(modules):
 
 
 # Worlds for the SES 598 thought experiments: each module's interstellar item (cis-lunar orbit) is followed by a
-# moonbase item (the lunar south pole twin). The Earth worlds (Locutus, Kiwanis Lake) show their missions
+# moonbase item (the lunar south pole twin). The Earth worlds (Bishop Fault Scarp, Kiwanis Lake) show their missions
 # here; their weekly thought experiments come later.
 WORLDS_INTRO = (
     "Fifteen weeks in eight modules, from state estimation and control through vision, scene representation, "
@@ -1316,7 +1316,7 @@ WORLDS = [
                  '(<a href="https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/moonfall/media/moonfall_realtime.mp4">real-time run</a>).'),
      'link': 'https://github.com/Earth-Innovation-Hub/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf',
      'link_text': 'tech report'},
-    {'name': 'Locutus', 'place': 'Bishop fault scarp',
+    {'name': 'Bishop Fault Scarp, CA', 'place': '',
      'mission': ('<b>One sentence, two robots.</b> &ldquo;kestrel, do a 50x50m survey and land on badger, while '
                  'earth rover explores for 10 mins&rdquo; becomes a four-step plan for a stock PX4 quadrotor and '
                  'the Earth Rover, from a symbolic planner. Three of five flights of the sentence completed.'),
@@ -1340,7 +1340,7 @@ WORLDS = [
      'link': '#report-coral', 'link_text': 'draft paper'},
 ]
 
-WORLDS_LATER = 'Locutus and Kiwanis Lake run the same stack on Earth; their weekly thought experiments come later.'
+WORLDS_LATER = 'Bishop Fault Scarp and Kiwanis Lake run the same stack on Earth; their weekly thought experiments come later.'
 
 DT_REPO = 'https://github.com/Earth-Innovation-Hub/digital-twins'
 DEEPGIS_REPO = 'https://github.com/DREAMS-lab/deepgis/blob/master/manuscripts'
@@ -1372,9 +1372,9 @@ LAB_REPORTS = [
 ]
 
 LAB_TWINS = [
-    {'title': 'Locutus: kestrel', 'what': 'Stock PX4 x500 quadrotor with a gimbal camera, on the Bishop fault scarp.',
+    {'title': 'Bishop Fault Scarp: kestrel', 'what': 'Stock PX4 x500 quadrotor with a gimbal camera, on the Bishop fault scarp.',
      'url': DT_REPO + '/tree/main/kestrel'},
-    {'title': 'Locutus: badger', 'what': 'The Earth Rover trike with lidar SLAM, sharing the Bishop scarp world with kestrel.',
+    {'title': 'Bishop Fault Scarp: badger', 'what': 'The Earth Rover trike with lidar SLAM, sharing the Bishop scarp world with kestrel.',
      'url': DT_REPO + '/tree/main/badger'},
     {'title': 'Kiwanis Lake: otter_k and xudrone', 'what': 'The CoRAL pair: a surface vehicle and the underwater vehicle docked under it.',
      'url': DT_REPO + '/tree/main/udrone'},
