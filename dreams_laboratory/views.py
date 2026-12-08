@@ -1327,7 +1327,7 @@ WORLDS = [
                  '(<a href="https://github.com/Earth-Innovation-Hub/digital-twins/tree/main/kestrel">twin</a>).'),
      'link': '#report-substrate', 'link_text': 'tech report'},
     {'name': 'Kiwanis Lake', 'place': 'Tempe, Arizona',
-     'mission': ('<b>CoRAL joint mission.</b> The otter_k surface vehicle carries the xudrone underwater vehicle '
+     'mission': ('<b><a href="https://github.com/Earth-Innovation-Hub/CoRAL" target="_blank" rel="noopener">CoRAL</a> joint mission.</b> The otter_k surface vehicle carries the xudrone underwater vehicle '
                  'docked under its hull. Asked for in the chat as &ldquo;xudrone, undock and fly through hoop and '
                  'rendezvous with otter_k&rdquo;, the AUV undocks, searches, passes the hoop, meets the boat and '
                  'docks again.'),
