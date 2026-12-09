@@ -1,0 +1,36 @@
+{
+  "dataset": "synthetic 1D spectrum",
+  "seed": 27,
+  "budget_per_policy": 9,
+  "held_out_count": 32,
+  "policies": {
+    "fixed": {
+      "channel_order": [
+        0,
+        16,
+        32,
+        8,
+        24,
+        4,
+        12,
+        20,
+        28
+      ],
+      "held_out_rmse": 0.138016
+    },
+    "adaptive": {
+      "channel_order": [
+        0,
+        16,
+        32,
+        24,
+        8,
+        20,
+        12,
+        18,
+        28
+      ],
+      "held_out_rmse": 0.137165
+    }
+  }
+}

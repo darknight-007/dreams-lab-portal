@@ -1023,7 +1023,7 @@ OUTCOMES = [
     {'title': 'Recover pose and 3D structure from images.',
      'text': 'Apply camera models, PnP, structure from motion and SLAM, and state the accuracy of the result.'},
     {'title': 'Decide what to measure.',
-     'text': 'Use information gain, bandits and Bayesian optimization to sample under a budget.'},
+     'text': 'Compare fixed and adaptive sampling policies at the same budget, and measure how well each predicts observations it did not see.'},
     {'title': 'Validate autonomy in digital twins.',
      'text': 'Test in simulation, grade against ground truth, and report failures as well as successes.'},
     {'title': 'Coordinate robots and argue safety.',
@@ -1041,10 +1041,9 @@ OUTCOMES_CAREERS = (
 # Interstellar-docking thread for SES 598, set in the moonfall lunar-orbit twin: one thought experiment per module,
 # in-class questions per week. 'answer' is the index of the correct option; the template shows it to staff only.
 INTRO = (
-    "Weekly thought experiment: <b>Interstellar docking</b>. In the lab's moonfall twin, a small "
-    'spacecraft finds a station spinning at up to 15 deg/s in lunar orbit, matches its spin and docks, '
-    "using only its cameras and a stock PX4 autopilot. Each week rereads that mission through the week's "
-    'theory.'
+    "Weekly thought experiment: <b>Interstellar docking</b>. The original Moonfall trials studied "
+    "docking at spins of 5–15 deg/s. Each week uses that recorded mission to ask a different question "
+    "about what the chaser can sense, estimate or control."
 )
 
 INTERSTELLAR = {
@@ -1283,11 +1282,10 @@ def add_interstellar(modules):
 # moonbase item (the lunar south pole twin). The Earth worlds (Bishop Fault Scarp, Kiwanis Lake) show their missions
 # here; their weekly thought experiments come later.
 WORLDS_INTRO = (
-    "Fifteen weeks in eight modules, from state estimation and control through vision, scene representation, "
-    "sampling, digital twins and world models, SLAM, multi-robot coordination and extreme environments. Five "
-    "assignments run through the first half, a midterm project comes with SLAM, and a team project closes the "
-    "term. Each week also poses a thought experiment in two worlds of the lab's digital twins, both flying stock "
-    "PX4 autopilots in the loop."
+    "The eight modules cover 15 teaching weeks, with Tuesday and Thursday classes from January 12 to April 29. "
+    "Spring break (March 7–14) falls between teaching weeks 8 and 9; there are no class meetings during break. "
+    "Each module pairs class work with thought experiments in lunar orbit and at the lunar south pole. "
+    'See <a href="#deliverables">deliverables</a> for what to submit.'
 )
 
 WORLDS = [
@@ -1306,14 +1304,17 @@ WORLDS = [
      'link': 'https://github.com/DREAMS-lab/digital-twins/tree/main/lunar_south_pole',
      'link_text': 'twin'},
     {'name': 'Cis-lunar orbit', 'place': '100 km lunar orbit',
-     'mission': ('<b>Interstellar-themed docking.</b> A small spacecraft finds a station spinning at up to 15 deg/s, '
-                 'matches its spin and docks, using only its cameras.'),
+     'mission': ('<b>Interstellar-themed docking.</b> The chaser uses cameras to match the spin of a station and dock. '
+                 'The original trials from the hold point tested spins of 5–15 deg/s. In a separate +100 deg/s '
+                 'demonstration, the chaser de-spun the docked pair and moved it 10 m along-track and 1 m radially outward.'),
      'gif': '/static/dreams/images/ses598/ses598_moonfall_banner.gif',
      'poster': '/static/dreams/images/ses598/ses598_moonfall_poster.jpg', 'width': 960, 'height': 294,
      'alt': ("A small spacecraft finds a spinning station by its tags, moves under its docking port, matches the "
              "spin and docks; Gazebo view beside the chaser's camera HUD"),
-     'caption': ('Vision only, PX4 in the loop, one mission at 4&ndash;8&times; speed '
-                 '(<a href="https://github.com/DREAMS-lab/digital-twins/blob/main/moonfall/media/moonfall_realtime.mp4">real-time run</a>).'),
+     'caption': ('Docking with PX4 in the loop, shown at 4&ndash;8&times; speed '
+                 '(<a href="https://github.com/DREAMS-lab/digital-twins/blob/main/moonfall/media/moonfall_realtime.mp4">real-time run</a>). '
+                 'The later <a href="https://github.com/DREAMS-lab/digital-twins/blob/main/moonfall/POST_DOCK.md">post-dock flight notes</a> '
+                 'explain how the attached pair moved using onboard odometry and measured thrust, and where repeat trials failed.'),
      'link': 'https://github.com/DREAMS-lab/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf',
      'link_text': 'tech report'},
     {'name': 'Bishop Fault Scarp, CA', 'place': '',
@@ -1340,7 +1341,7 @@ WORLDS = [
      'link': '#report-coral', 'link_text': 'draft paper'},
 ]
 
-WORLDS_LATER = 'Bishop Fault Scarp and Kiwanis Lake run the same stack on Earth; their weekly thought experiments come later.'
+WORLDS_LATER = 'Bishop Fault Scarp and Kiwanis Lake are Earth analogues. Their recorded missions provide comparisons for the two lunar thought experiments.'
 
 DT_REPO = 'https://github.com/DREAMS-lab/digital-twins'
 DEEPGIS_REPO = 'https://github.com/DREAMS-lab/deepgis/blob/master/manuscripts'
@@ -1485,7 +1486,15 @@ def get_ses598_course_data():
             'instructor': 'Dr. Jnaneshwar Das',
             'office_hours': 'TBD',
             'contact': 'jdas5@asu.edu',
-            'description': 'This course introduces robotic exploration and AI-driven mapping and sampling for space exploration and Earth observation. Students learn state estimation and control, computer vision and SLAM, information-driven sampling, multi-robot coordination, and operations in extreme environments, with theory first and implementation after. Hands-on work uses autonomous ground, aerial and aquatic robots, as digital twins and as hardware in the <a href="https://dreams-lab.github.io/#assets" target="_blank" rel="noopener">DREAMS Laboratory</a>. The latter half of the course introduces the <b>Physical AI</b> paradigm, in which robotics and AI come together. Related topics such as imitation learning, reinforcement learning, sim-to-real transfer and vision-language-action models are explored in paper discussions and final projects. The course ends with a team project: an end-to-end autonomous system for space exploration, planetary science or Earth observation.',
+            'description': ('This course introduces robotic exploration for space science and Earth observation. Students '
+                            'design a survey route, control a robot, estimate its motion from images, and decide where '
+                            'to measure next. In an AI sampling experiment, they test whether a policy that learns '
+                            'from observations can outperform a fixed plan on the same budget. Hands-on work draws on '
+                            'ground, aerial and aquatic robots and their digital twins in the '
+                            '<a href="https://dreams-lab.github.io/#assets" target="_blank" rel="noopener">DREAMS Laboratory</a>. '
+                            'Teams finish by testing a change to an autonomous system for space exploration, planetary '
+                            'science or Earth observation. Imitation learning, reinforcement learning, sim-to-real '
+                            'transfer and vision-language-action models are possible Physical AI project topics.'),
             'quiz_info': 'Try the Space Robotics and AI Proficiency Quiz!'
         },
         'prerequisites': [
@@ -1710,7 +1719,7 @@ def get_ses598_course_data():
         },
         'modules': [
             {
-                'week': '1-3 (Jan 12-Jan 29)',
+                'week': '1-3 (Jan 12–28)',
                 'title': 'State estimation and Controls',
                 'topics': [
                     'Least squares and maximum likelihood estimation (MLE)',
@@ -1719,32 +1728,37 @@ def get_ses598_course_data():
                     'PID control, linear quadratic regulator (LQR), and model predictive control (MPC)',
                     'Entry descent and landing (EDL), guidance navigation and control (GNC), and attitude determination and control system (ADCS)'
                 ],
-                'assignment': 'Assignment 1: First-Order Boustrophedon Navigator (Lawnmower pattern) using ROS2 (Due: Jan 26, 2027)'
+                'assignment': ('A1: Build a first-order ROS 2 lawnmower navigator. Document the waypoints, settings '
+                               'and recorded path so the route can be rerun as a baseline (due Jan 26, 2027). '
+                               'Start A2 here: design an LQR controller to balance a cart-pole (due Feb 16, 2027).')
             },
             {
-                'week': '4-5 (Feb 2-Feb 19)',
+                'week': '4-5 (Feb 2–11)',
                 'title': 'Computer Vision and 3D Reconstruction',
                 'topics': [
-                    'Image formation and camera models',
+                    'Image formation, camera calibration and transformations between camera, body and world frames',
                     'Feature detection and matching',
                     'Epipolar geometry and stereo vision',
                     'Structure from Motion (SfM)',
                     'Multi-View Stereo (MVS)'
                 ],
-                'assignment': 'Assignment 2: Optimal Control of Cart-Pole System with LQR (Due: Feb 16, 2027)<br>Assignment 3: ORBSLAM3 with ROS2 on PX4 SITL drone at Bishop Fault Scarp scene (Due: Feb 23, 2027)'
+                'assignment': ('A3: Check frames and calibration, then run ORB-SLAM3 in ROS 2 on a recorded or '
+                               'fixed drone trajectory from the Bishop Fault Scarp PX4 simulation. Measure pose '
+                               'error against simulator truth (due Feb 23, 2027).')
             },
             {
-                'week': '6 (Feb 23-Mar 2)',
+                'week': '6 (Feb 16–18)',
                 'title': 'Scene Representation, View Synthesis, and Scene Analysis',
                 'topics': [
                     'Scene representation: Orthomaps, pointcloud, mesh models, voxel grids, implicit surface models, and surfels',
                     'View synthesis: Neural Radiance Fields (NeRF), and Gaussian Splatting',
                     'Scene analysis: Semantic segmentation of images and point clouds leveraging neural networks'
                 ],
-                'assignment': 'Assignment 4: View synthesis and scene analysis on Apollo 17 and Lunar analog datasets.'
+                'assignment': ('A4: Reconstruct an Apollo 17 or lunar analogue scene. Use a held-out view to '
+                               'identify where the reconstruction is uncertain and explain what the input views missed.')
             },
             {
-                'week': '7 (Mar 3-Mar 5)',
+                'week': '7 (Feb 23–25)',
                 'title': 'Sampling Strategies and Information Theory',
                 'topics': [
                     'Information theory fundamentals',
@@ -1752,17 +1766,20 @@ def get_ses598_course_data():
                     'Multi-armed bandits and Bayesian optimization',
                     'Information gain in exploration'
                 ],
-                'assignment': 'Assignment 5: Optimal sampling challenge on James Webb Space Telescope (JWST) datasets.'
+                'assignment': ('A5 (required AI comparison): On JWST data or a map, compare a fixed sampling plan '
+                               'with an adaptive policy, such as a Gaussian process that chooses the most '
+                               'uncertain location next. Use equal budgets and compare prediction error on the same held-out '
+                               'observations. No deep Q-network is required.')
             },
             {
-                'week': '8-9 (Mar 17-Mar 30)',
+                'week': '8-9 (Mar 2–4 and Mar 16–18)',
                 'title': 'Digital Twins, World Models and Mission Operations',
                 'topics': [
                     'The DeepGIS and OpenUAV ecosystem: browser-run Gazebo and PX4 twins, and a geospatial '
                     'mission operations system for field science and exploration',
                     'Worlds: building a twin from real data (terrain models, orthomosaics, assets, light and '
-                    'gravity) and what each simplification costs; lunar south pole and lunar orbit now, Earth '
-                    'field sites next',
+                    'gravity) and what each simplification costs at the lunar south pole, in lunar orbit and '
+                    'at Earth field sites',
                     'Scene graphs: objects, places and their relations, fused from several detectors under one taxonomy',
                     'World models: beliefs about what exists, and since when, kept as evidence in a factor graph; '
                     'contrast with learned video world models',
@@ -1771,12 +1788,12 @@ def get_ses598_course_data():
                     'Case study - earthquake geology: Virtual Shake Robot and ShakeBot, closing the loop on model '
                     'improvement with cyber-physical twins'
                 ],
-                'assignment': 'Exercise (not graded): plan an exploration mission in a DeepGIS world, fly it in an '
-                              'OpenUAV twin, and compare what the robot saw with the world model; Virtual Shake '
-                              'Robot and ShakeBot cyber-physical twin experiments'
+                'assignment': ('Midterm checkpoint: Plan a baseline survey in DeepGIS, fly it in an OpenUAV twin, '
+                               'and compare the robot’s observations with your map prediction. Keep the route, '
+                               'budget and result for the challenge.')
             },
             {
-                'week': '10-11 (Mar 31-Apr 13)',
+                'week': '10-11 (Mar 23–Apr 1)',
                 'title': 'SLAM and Active Perception',
                 'topics': [
                     'Information-theoretic SLAM',
@@ -1785,10 +1802,11 @@ def get_ses598_course_data():
                     'Exploration-exploitation trade-offs',
                     'Resource-constrained planning'
                 ],
-                'assignment': 'Midterm Project: Information-driven Robot Autonomy Challenge either in digital twins or physical robots.'
+                'assignment': ('Midterm challenge: Now let the robot choose its next view. Compare the result '
+                               'with the checkpoint’s fixed-route baseline under the same budget.')
             },
             {
-                'week': '12-13 (Apr 14-Apr 27)',
+                'week': '12-13 (Apr 6–15)',
                 'title': 'Multi-Robot Coordination and Distributed Learning',
                 'topics': [
                     'Distributed bandit algorithms',
@@ -1796,10 +1814,12 @@ def get_ses598_course_data():
                     'Collaborative information gathering',
                     'Decentralized decision making',
                     'Communication-aware sampling'
-                ]
+                ],
+                'assignment': ('Compare what two robots learn with and without a shared map. Use the result '
+                               'to discuss when sharing an observation is worth the communication cost.')
             },
             {
-                'week': '14-15 (Apr 28-Apr 30)',
+                'week': '14-15 (Apr 20–29)',
                 'title': 'Extreme Environment Operations',
                 'topics': [
                     'Risk-aware exploration',
@@ -1808,7 +1828,8 @@ def get_ses598_course_data():
                     'Environmental uncertainty modeling',
                     'Safety-constrained learning'
                 ],
-                'assignment': 'Final (group) Project: End-to-end autonomous robotic system themed around space exploration, planetary science, or earth observation.'
+                'assignment': ('Final group project: Demonstrate one tested change to your system. Show the '
+                               'baseline beside the changed run and explain any failure or trade-off.')
             }
         ],
         'grading': {
@@ -1818,15 +1839,21 @@ def get_ses598_course_data():
             },
             'Midterm Project': {
                 'percentage': 20,
-                'description': 'A comprehensive project due mid-semester that integrates core concepts covered in the first half.'
+                'description': ('The weeks 8–9 plan/fly/compare checkpoint and the information-driven robot '
+                                'autonomy challenge are one project. Use the checkpoint as the baseline for '
+                                'your comparison in a digital twin or on a physical robot.')
             },
             'Final Project': {
                 'percentage': 50,
-                'description': 'A major project that demonstrates mastery of course concepts, including implementation and documentation. This can be a continuation of the midterm project'
+                'description': ('As a group, implement and document one change to an end-to-end autonomous '
+                                'system. Compare it with a baseline using the same test. Continue the midterm '
+                                'or choose another space exploration, planetary science or Earth observation topic.')
             },
             'Class Participation': {
                 'percentage': 10,
-                'description': 'Active participation in class discussions, group activities, and engagement with course material and the weekly space exploration thought experiments.'
+                'description': ('In discussions and group activities, predict what will happen in a weekly '
+                                'space exploration thought experiment. Use a flight log, image or measurement '
+                                'to revise your prediction or explain why it held.')
             }
         },
         'tutorials': {

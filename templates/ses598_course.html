@@ -185,6 +185,7 @@ p.thread { margin: 0 0 1rem; }
       <li><a href="#overview">overview</a></li>
       <li><a href="#outcomes">outcomes</a></li>
       <li><a href="#grading">grading</a></li>
+      <li><a href="#deliverables">deliverables</a></li>
       <li><a href="#prerequisites">prerequisites</a></li>
       <li><a href="#schedule">schedule</a></li>
       <li><a href="#resources">resources</a></li>
@@ -260,6 +261,38 @@ p.thread { margin: 0 0 1rem; }
       </li>
       {% endfor %}
     </ul>
+  </section>
+
+  <section id="deliverables">
+    <div class="section-head">
+      <h2>Spring 2027 deliverables</h2>
+      <p class="meta">from a first survey to a defensible result</p>
+    </div>
+    <p>At Bishop Fault Scarp, would an adaptive survey estimate scarp height more accurately than a lawnmower route with the same flight time?
+      Set aside elevation checkpoints before either flight. Score both maps at those points, including the terrain they missed.
+      You can ask a different question in another world; keep the baseline, budget and test explicit.</p>
+    <ol class="outcomes">
+      <li><b>A1 · January 26:</b> Submit a rerunnable lawnmower route and its tracking error. Keep it as a fixed survey baseline.</li>
+      <li><b>A2 · February 16:</b> Tune cart-pole LQR. Show the trade-off between tracking error and control effort on a disturbance you did not tune on.</li>
+      <li><b>A3 · February 23:</b> Estimate a Bishop flight trajectory with the <a href="https://github.com/darknight-007/ros2_orb_slam3">SES 598 ROS 2 ORB-SLAM3 starter</a>.
+        Align frames, timestamps and monocular scale before reporting drift. The 2026 RTAB-Map assignment is a different exercise.</li>
+      <li><b>A4 · target March 4:</b> Submit a lunar reconstruction, a held-out view and an example of a region where the model is unreliable.</li>
+      <li><b>A5 · target March 18:</b> On archival observations or a map, compare a fixed plan with a policy that updates from observations. Score both on the same withheld data and budget.
+        The <a href="https://github.com/darknight-007/dreams-lab-portal/tree/main/course/ses598-2027">offline Python starter</a> uses a synthetic spectrum to demonstrate the protocol; it is not JWST data.</li>
+      <li><b>Midterm · target April 1:</b> Begin in weeks 8–9 with a mission question, metric, budget and replayable baseline. Then compare a changed run. Identify which signals the robot could use and which were reserved for evaluation. This checkpoint and comparison make up one midterm, not an extra assignment.</li>
+      <li><b>Team final · target April 29:</b> Demonstrate and document an end-to-end system. Submit the baseline, the changed run, a held-out condition and instructions to reproduce the comparison. Each teammate explains one technical decision and its limits.</li>
+    </ol>
+    <p>A1–A3 are published due dates. Dates marked “target” are planning dates, not confirmed deadlines.
+      The midterm and final may share a mission. A well-tested change that loses to the baseline can earn full credit: the question is what the evidence supports.</p>
+    <details>
+      <summary>Start without a simulator: read a mission record</summary>
+      <p>Open the <a href="https://github.com/DREAMS-lab/digital-twins/tree/main/udrone/experiments/results/interstellar_vision_20261205/episode_04">Kiwanis simulated docking episode</a>.
+        Find the requested maneuver and its recorded outcome. Which measurements could the vehicle see? Which would you reserve to grade it?
+        This replay needs no robot or graphics setup.</p>
+      <p>Then consider a Moonfall transfer with an estimated final position error of 2.4 cm and a 10 cm requirement. Is the estimate alone enough to declare success?
+        Make your call before opening the <a href="https://github.com/DREAMS-lab/digital-twins/blob/main/moonfall/POST_DOCK.md">independent measurement and flight verdict</a>.
+        For a two-robot comparison, use <a href="#report-substrate">the Bishop trials (Table V)</a> to distinguish a valid plan from a completed mission.</p>
+    </details>
   </section>
 
   <section id="prerequisites">
