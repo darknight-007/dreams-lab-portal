@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Part {{ part }}{% if show_results %} results{% endif %} · SES 598 readiness quiz · DREAMS Laboratory</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #faf8f4; --panel: #fff; --text: #22242b; --muted: #4a505b;
+      --line: #84878e; --link: #714200; --focus: #1554a0; --accent: #f0b429;
+      font: 100%/1.55 system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0d10; --panel: #181b20; --text: #f1eee8; --muted: #c4c0b9;
+        --line: #80858e; --link: #ffcd67; --focus: #94caff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); overflow-wrap: break-word; }
+    .wrap { width: min(44rem, calc(100% - 2rem)); margin-inline: auto; }
+    nav { padding: .9rem 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+    nav a { padding-block: .25rem; }
+    a { color: var(--link); text-underline-offset: .15em; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .skip { position: absolute; top: .5rem; left: .5rem; padding: .5rem; background: var(--panel); transform: translateY(-160%); }
+    .skip:focus { transform: none; }
+    main { padding: 1.75rem 0 3rem; }
+    .kicker { font: .85rem/1.4 ui-monospace, monospace; color: var(--muted); margin: 0; }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); margin: .4rem 0 .75rem; }
+    h2 { font-size: 1.35rem; margin: 1.75rem 0 .5rem; }
+    h3 { font-size: 1.1rem; }
+    p { margin: .5rem 0; }
+    .notice, .review { margin-block: 1rem; background: var(--panel); padding: 1rem; border-inline-start: .25rem solid var(--line); }
+    .notice { border-inline-start-color: var(--accent); }
+    .notice h2, .review h3 { margin: 0 0 .5rem; }
+    label, legend { font-weight: 600; }
+    .email { margin: 1rem 0; }
+    .email input { display: block; width: min(100%, 28rem); margin-top: .35rem; padding: .6rem; font: inherit; }
+    .hint { color: var(--muted); }
+    fieldset { margin: 1.5rem 0; padding: .6rem 1rem 1rem; min-inline-size: 0; border: 1px solid var(--line); background: var(--panel); }
+    legend { max-width: 100%; padding: 0 .3rem; }
+    .choice { display: flex; gap: .65rem; align-items: baseline; min-height: 2.75rem; padding: .6rem .25rem; font-weight: 400; cursor: pointer; }
+    .choice + .choice { border-top: 1px dotted var(--line); }
+    .choice input { flex: none; margin: 0; width: 1rem; height: 1rem; }
+    .choice:focus-within { outline: 2px solid var(--focus); }
+    button { font: inherit; font-weight: 650; color: #191919; background: var(--accent); border: 1px solid #6c5019; padding: .65rem 1rem; cursor: pointer; }
+    .reset { font-weight: 400; color: var(--link); background: var(--panel); border-color: var(--line); }
+    .actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1.5rem; margin: 1rem 0; }
+    .more { margin-top: 2rem; border-top: 1px solid var(--line); }
+    .review p:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to quiz</a>
+  <nav class="wrap" aria-label="Course navigation">
+    <a href="https://dreams-lab.github.io/">DREAMS Laboratory</a>
+    <a href="{% url 'ses598_course' %}">SES 598 course overview</a>
+  </nav>
+  <main class="wrap" id="main">
+    <header>
+      <p class="kicker">SES 598 · Space Robotics and AI · Part {{ part }} of 2</p>
+      <h1>{% if show_results %}Readiness quiz results{% else %}Readiness quiz{% endif %}: {% if part == 1 %}reading rover data{% else %}judging the evidence{% endif %}</h1>
+    </header>
+
+    {% if messages %}
+      {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+    {% endif %}
+    {% if error %}<p class="notice" role="alert"><strong>Check your submission:</strong> {{ error }}</p>{% endif %}
+
+    {% if show_results %}
+      <section aria-labelledby="score">
+        <h2 id="score">Part {{ part }}: {% if feedback %}{% widthratio score 100 5 %}/5 correct ({{ score|floatformat:0 }}%){% else %}{{ score|floatformat:0 }}%{% endif %}</h2>
+        <p>{% if passed %}You passed Part {{ part }}.{% else %}You haven’t reached the Part {{ part }} cutoff yet.{% endif %}
+          {% if part == 1 %}The cutoff is 3/5 (60%).{% else %}The cutoff is 4/5 (the first score at or above 70%).{% endif %}</p>
+        {% if part == 2 %}
+          <p>Weighted summary: <strong>{{ final_score|floatformat:0 }}%</strong> (60% Part 1, 40% Part 2).
+            Certificate eligibility depends on meeting each part’s cutoff, not on this average.</p>
+        {% endif %}
+        <div class="actions">
+          {% if part == 1 and passed %}<a href="{% url 'ses598_quiz_part2' %}">Continue to Part 2</a>{% endif %}
+          {% if feedback %}<a href="#review">Review the five answers</a>{% endif %}
+          {% if part == 1 %}<a href="{% url 'ses598_quiz' %}?retry=1">Retake Part 1</a>{% else %}<a href="{% url 'ses598_quiz_part2' %}?retry=1">Retake Part 2</a>{% endif %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if eligible_for_certificate %}
+      <section class="notice" aria-labelledby="certificate">
+        <h2 id="certificate">Your certificate is available</h2>
+        <p>Your saved scores meet both cutoffs. If the course reaches capacity, timestamped certificates of successful completion are used to prioritize enrollment.</p>
+        {% if completion_label %}<p>{{ completion_label }}</p>{% endif %}
+        <form method="post" action="{% url 'generate_certificate' %}">
+          {% csrf_token %}
+          <button type="submit">Download certificate (PDF)</button>
+        </form>
+      </section>
+    {% endif %}
+
+    {% if show_results %}
+      {% if feedback %}
+      <section aria-labelledby="review">
+        <h2 id="review">Your answers and what to practice</h2>
+        <p>Start with a question you were unsure about. Each link gives you a way to practice that skill.</p>
+        {% for field in feedback %}
+          <div class="review">
+            <h3>{{ forloop.counter }}. {{ field.topic }} · {% if field.is_correct %}Correct{% else %}Incorrect{% endif %}</h3>
+            <p>{{ field.prompt }}</p>
+            <p><strong>Your answer:</strong> {{ field.chosen_label }}</p>
+            {% if not field.is_correct %}<p><strong>Correct answer:</strong> {{ field.correct_label }}</p>{% endif %}
+            <p>{{ field.explanation }}</p>
+            <p>Practice: <a href="{{ field.prep_url }}">{{ field.prep_label }}</a></p>
+          </div>
+        {% endfor %}
+      </section>
+      {% else %}
+        <p>These saved results are from an earlier quiz. Retake this part for feedback on the current questions.</p>
+      {% endif %}
+      {% if part == 2 %}
+        <form method="post" action="{% url 'reset_quiz' %}">
+          {% csrf_token %}
+          <p>To clear both parts in this session and start again with Part 1:</p>
+          <button class="reset" type="submit">Restart both parts</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p>Use these short Moon rover examples to find what you’re ready for and what to practice.
+        No lab login, simulator, or prior Moon knowledge is needed.</p>
+      <p>Each part has five questions. Pass Part 1 with <strong>3/5</strong> (60%) to continue.
+        For a certificate, also earn <strong>4/5</strong> in Part 2 (the first score at or above 70%).
+        The weighted summary counts Part 1 at 60% and Part 2 at 40%; it does not replace either cutoff.</p>
+      <p>If the course reaches capacity, timestamped certificates of successful completion are used to prioritize enrollment.</p>
+      <h2>Part {{ part }} questions</h2>
+      <p>Choose one answer per question. <strong>Not sure yet</strong> counts as incorrect. After you submit,
+        you’ll get an explanation and a prep link for every answer, whether or not you pass.</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="question_version" value="{{ question_version }}">
+        <input type="hidden" name="attempt_revision" value="{{ attempt_revision }}">
+        {% if part == 1 %}
+          {% if score != None %}<p class="notice">Submitting Part 1 again replaces its score and clears any Part 2 result in this session.</p>{% endif %}
+          <div class="email">
+            <label for="email">Email (optional)</label>
+            <input id="email" name="email" type="email" autocomplete="email" value="{{ email }}" aria-describedby="email-hint">
+            <p class="hint" id="email-hint">Add an email if you want it to identify your certificate. Leave it blank to take the quiz anonymously.</p>
+          </div>
+        {% elif score != None %}
+          <p class="notice">Submitting Part 2 again replaces this session’s Part 2 result. If you already qualify, you can download your existing certificate above.</p>
+        {% endif %}
+        {% for field in questions %}
+          <fieldset id="{{ field.id }}">
+            <legend>{{ forloop.counter }}. {{ field.prompt }}</legend>
+            {% for value, label in field.options %}
+              <label class="choice"><input type="radio" name="{{ field.id }}" value="{{ value }}" required{% if field.selected == value %} checked{% endif %}> <span>{{ label }}</span></label>
+            {% endfor %}
+            <label class="choice"><input type="radio" name="{{ field.id }}" value="0" required{% if field.selected == '0' %} checked{% endif %}> <span>Not sure yet</span></label>
+          </fieldset>
+        {% endfor %}
+        <button type="submit">Grade Part {{ part }}</button>
+      </form>
+    {% endif %}
+    <aside class="more" aria-labelledby="support">
+      <h2 id="support">Questions about readiness or access?</h2>
+      <p>For an accommodation or to discuss preparation from other coursework or experience,
+        <a href="{% url 'ses598_course' %}#overview">contact the instructor through the course page</a>.
+        If the class is not at capacity, you can also attend the first class to see whether it fits your preparation.</p>
+      <p>If you previously met the cutoffs but could not download a certificate, check the results in your original browser session.
+        If the result is no longer available, contact the instructor about your original submission dates before retaking.</p>
+    </aside>
+  </main>
+</body>
+</html>

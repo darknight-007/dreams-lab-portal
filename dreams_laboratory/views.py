@@ -9,9 +9,12 @@ from scipy.signal import convolve2d  # Correct import for convolve2d
 from django.shortcuts import render, redirect
 from matplotlib.backends.backend_svg import FigureCanvasSVG
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import DatabaseError, transaction
 from django.utils import timezone
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods, require_POST
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
@@ -21,6 +24,7 @@ from dreams_laboratory.quiz_views import get_correct_answers  # Import the get_c
 import subprocess
 import os
 from .models import People, Research, Publication, Project, Asset, FundingSource, QuizSubmission, QuizProgress
+from . import ses598_readiness as readiness
 from django.http import JsonResponse
 import json
 import os
@@ -565,450 +569,235 @@ def ransac_demo_data(request):
         'y_random': y_random.tolist()
     })
 
-def get_certificate_eligibility(request):
-    """Check if user is eligible for a certificate and calculate final score"""
-    part1_completed = request.session.get('quiz_part1_completed', False)
-    part2_completed = request.session.get('quiz_part2_completed', False)
-    
-    if not (part1_completed and part2_completed):
-        return False, 0.0
-    
-    part1_score = float(request.session.get('quiz_part1_score', 0.0))
-    part2_score = float(request.session.get('quiz_part2_score', 0.0))
-    
-    # Calculate weighted average (part 1: 60%, part 2: 40%) using floating-point
-    final_score = (part1_score * 0.6) + (part2_score * 0.4)
-    
-    # Check if at least one question was answered correctly in each part
-    part1_any_correct = any(request.session.get(f'quiz_part1_q{i}_correct', False) for i in range(1, 6))
-    part2_any_correct = any(request.session.get(f'quiz_part2_q{i}_correct', False) for i in range(1, 6))
-    
-    # Eligible if:
-    # 1. At least one question was answered correctly in each part
-    # 2. Part 1 score >= 60%
-    # 3. Part 2 score >= 70%
-    is_eligible = (
-        part1_any_correct and part2_any_correct and
-        part1_score >= 60.0 and part2_score >= 70.0
-    )
-    
-    return is_eligible, final_score
+READINESS_IDS = {1: 'S27RDY1', 2: 'S27RDY2'}
+READINESS_MINIMUM = {1: 60, 2: 70}
+READINESS_URLS = {1: 'ses598_quiz', 2: 'ses598_quiz_part2'}
+READINESS_TITLES = {1: 'Reading rover data', 2: 'Judging the evidence'}
+LEGACY_QUIZ_TITLES = {1: 'Robotics fundamentals', 2: 'Tutorial concepts'}
 
-@csrf_exempt
+
+def _completed_score(session, part):
+    """The stored grade, not a reconstruction from today's answer key."""
+    if not session.get(f'quiz_part{part}_completed'):
+        return None
+    try:
+        score = float(session[f'quiz_part{part}_score'])
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return None
+    return score if 0 <= score <= 100 else None
+
+
+def get_certificate_eligibility(request):
+    part1, part2 = (_completed_score(request.session, part) for part in (1, 2))
+    if part1 is None or part2 is None:
+        return False, 0.0
+    return (part1 >= READINESS_MINIMUM[1] and part2 >= READINESS_MINIMUM[2],
+            part1 * 0.6 + part2 * 0.4)
+
+
+def _quiz_email(session):
+    email = session.get('quiz_email') or ''
+    return '' if email == 'Anonymous' else email
+
+
+def _date_label(date):
+    if timezone.is_aware(date):
+        date = timezone.localtime(date)
+    return date.strftime('%Y-%m-%d %H:%M:%S %Z').strip()
+
+
+@require_POST
 def generate_certificate(request):
-    """Generate a PDF certificate for users who completed both quiz parts"""
-    if request.method != 'POST':
-        return JsonResponse({'error': 'Invalid request method'}, status=405)
-    
+    """Issue a PDF for the completed attempt in this browser session only."""
     eligible, final_score = get_certificate_eligibility(request)
     if not eligible:
-        return JsonResponse({
-            'error': 'Not eligible for certificate. Complete both parts with minimum 70% score.'
-        }, status=400)
-    
-    email = request.session.get('quiz_email', 'Anonymous')
-    # Format timestamp to match web interface with timezone
-    timestamp = timezone.localtime().strftime('%Y-%m-%d %H:%M:%S %Z')
-    
-    # Create PDF certificate
-    buffer = BytesIO()
-    p = canvas.Canvas(buffer, pagesize=letter)
-    width, height = letter
+        return HttpResponse(
+            'No qualifying result in this session. Complete Part 1 with at least '
+            '60% and Part 2 with at least 70% to download the certificate.',
+            content_type='text/plain; charset=utf-8', status=400,
+        )
 
-    # Add background gradient
-    p.setFillColorRGB(0.1, 0.1, 0.18)  # Dark blue background
-    p.rect(0, 0, width, height, fill=1)
-    
-    # Add decorative header
-    p.setFillColorRGB(0.29, 0.62, 1)  # #4a9eff in RGB
-    p.rect(0, height-3*inch, width, 3*inch, fill=1)
-    
-    # Certificate styling with new space theme
-    p.setFillColorRGB(1, 1, 1)  # White text
-    p.setFont("Helvetica-Bold", 24)
-    p.drawCentredString(width/2, height-2*inch, "Certificate of Completion")
-    
-    p.setFont("Helvetica", 16)
-    p.drawCentredString(width/2, height-3*inch, "This is to certify that")
-    
-    # Draw email in a highlighted box
-    p.setFillColorRGB(0, 1, 0.62)  # #00ff9d in RGB
-    p.setFont("Helvetica-Bold", 20)
-    p.drawCentredString(width/2, height-3.5*inch, email)
-    
-    p.setFillColorRGB(1, 1, 1)  # Back to white text
-    p.setFont("Helvetica", 16)
-    p.drawCentredString(width/2, height-4*inch, "has successfully completed the enrollment quiz for")
-    
-    p.setFont("Helvetica-Bold", 18)
-    p.drawCentredString(width/2, height-4.5*inch, "SES 598: Space Robotics and AI")
-    
-    # Performance level with color coding
-    p.setFont("Helvetica-Bold", 14)
-    if final_score >= 90:
-        p.setFillColorRGB(0, 1, 0.62)  # Elite - Green
-        level = "ELITE PERFORMANCE"
-    elif final_score >= 80:
-        p.setFillColorRGB(0.29, 0.62, 1)  # Advanced - Blue
-        level = "ADVANCED LEVEL"
-    else:
-        p.setFillColorRGB(1, 0.72, 0)  # Qualified - Gold
-        level = "QUALIFIED LEVEL"
-    
-    p.drawCentredString(width/2, height-5.2*inch, level)
-    
-    # Detailed scores section
-    p.setFillColorRGB(1, 1, 1)  # White text
-    p.setFont("Helvetica", 12)
-    part1_score = round(request.session.get('quiz_part1_score', 0), 1)
-    part2_score = round(request.session.get('quiz_part2_score', 0), 1)
-    
-    # Draw scores with weighted calculation explanation
-    y_position = height-6*inch
-    p.drawString(2*inch, y_position, f"Part 1 (Fundamentals): {part1_score}% × 0.6 = {round(part1_score * 0.6, 1)}%")
-    p.drawString(2*inch, y_position-0.4*inch, f"Part 2 (Advanced): {part2_score}% × 0.4 = {round(part2_score * 0.4, 1)}%")
-    
-    # Final score with color coding
-    p.setFont("Helvetica-Bold", 14)
-    if final_score >= 90:
-        p.setFillColorRGB(0, 1, 0.62)  # Elite - Green
-    elif final_score >= 80:
-        p.setFillColorRGB(0.29, 0.62, 1)  # Advanced - Blue
-    else:
-        p.setFillColorRGB(1, 0.72, 0)  # Qualified - Gold
-    p.drawString(2*inch, y_position-0.8*inch, f"Final Score: {round(final_score, 1)}%")
-    
-    # Add systems status
-    p.setFillColorRGB(1, 1, 1)  # White text
-    p.setFont("Helvetica", 12)
-    systems = ["AI Systems", "Robotics Control", "Vision Systems", "SLAM Operations", "Error Handling"]
-    y_position = y_position-1.5*inch
-    
-    for system in systems:
-        if final_score >= 90:
-            status = "ELITE"
-            p.setFillColorRGB(0, 1, 0.62)
-        elif final_score >= 80:
-            status = "EXCELLENT"
-            p.setFillColorRGB(0.29, 0.62, 1)
-        elif final_score >= 70:
-            status = "GOOD"
-            p.setFillColorRGB(1, 0.72, 0)
-        elif final_score >= 60:
-            status = "ACCEPTABLE"
-            p.setFillColorRGB(1, 0.53, 0)
-        else:
-            status = "CRITICAL"
-            p.setFillColorRGB(1, 0.27, 0.27)
-        
-        p.drawString(2*inch, y_position, f"{system}: {status}")
-        y_position -= 0.3*inch
-    
-    # Timestamp and footer
-    p.setFillColorRGB(0.29, 0.62, 1)  # #4a9eff in RGB
-    p.setFont("Helvetica-Oblique", 12)
-    p.drawCentredString(width/2, 2*inch, f"Quiz completed on {timestamp}")
-    
-    p.setFillColorRGB(1, 1, 1)  # White text
-    p.setFont("Helvetica", 12)
-    p.drawCentredString(width/2, 1.5*inch, "DREAMS Laboratory - Arizona State University")
-    
-    # Add decorative footer
-    p.setFillColorRGB(0.29, 0.62, 1)  # #4a9eff in RGB
-    p.rect(0, 0, width, inch, fill=1)
-    
-    p.showPage()
-    p.save()
-    
-    # Get the value of the BytesIO buffer and return the PDF
-    buffer.seek(0)
-    response = HttpResponse(buffer, content_type='application/pdf')
-    # Clean up email for filename by removing special characters and replacing @ with _at_
-    clean_email = email.replace('@', '_at_').replace('.', '_')
-    response['Content-Disposition'] = f'attachment; filename="SES598_Certificate_{clean_email}_{timestamp.replace(" ", "_").replace(":", "-")}.pdf"'
-    
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=letter)
+    pdf.setTitle('SES 598: Space Robotics and AI - Readiness Certificate')
+    width, height = letter
+    pdf.setFillColorRGB(0.12, 0.17, 0.24)
+    pdf.rect(0, height - 2*inch, width, 2*inch, stroke=0, fill=1)
+    pdf.setFillColorRGB(1, 1, 1)
+    pdf.setFont('Helvetica-Bold', 24)
+    pdf.drawCentredString(width / 2, height - inch, 'Certificate of Completion')
+    pdf.setFont('Helvetica', 15)
+    pdf.drawCentredString(width / 2, height - 1.5*inch, 'SES 598: Space Robotics and AI')
+
+    pdf.setFillColorRGB(0.12, 0.17, 0.24)
+    pdf.drawString(inch, height - 3*inch, 'Completed both parts of the pre-enrollment readiness quiz:')
+    pdf.setFont('Helvetica-Bold', 14)
+    # Wrap even long, unbroken email addresses. Never put them in the filename.
+    recipient = _quiz_email(request.session) or 'Anonymous participant'
+    line = ''
+    y = height - 3.5*inch
+    for char in recipient:
+        if pdf.stringWidth(line + char, 'Helvetica-Bold', 14) > width - 2*inch:
+            pdf.drawString(inch, y, line)
+            y -= 18
+            line = ''
+        line += char
+    pdf.drawString(inch, y, line)
+
+    pdf.setFont('Helvetica', 13)
+    for part, weight in ((1, 60), (2, 40)):
+        current = request.session.get(f'quiz_part{part}_version') == readiness.VERSION
+        title = (READINESS_TITLES if current else LEGACY_QUIZ_TITLES)[part]
+        score = _completed_score(request.session, part)
+        pdf.drawString(inch, y - part*32, f'Part {part} - {title}: {score:g}% ({weight}% weight)')
+    pdf.setFont('Helvetica-Bold', 15)
+    pdf.drawString(inch, y - 110, f'Weighted score: {final_score:g}%')
+    pdf.setFont('Helvetica', 12)
+    completed = request.session.get('quiz_part2_completed_at')
+    # Older sessions have scores, but did not record when Part 2 was finished.
+    stamp = f'Quiz completed: {completed}' if completed else f'Certificate issued: {_date_label(timezone.now())}'
+    pdf.drawString(inch, 2*inch, stamp)
+    pdf.drawString(inch, 1.5*inch, 'DREAMS Laboratory - Arizona State University')
+    pdf.showPage()
+    pdf.save()
+
+    response = HttpResponse(buffer.getvalue(), content_type='application/pdf')
+    response['Content-Disposition'] = 'attachment; filename="SES598_Readiness_Certificate.pdf"'
+    response['Cache-Control'] = 'private, no-store'
     return response
 
+
+def _readiness_feedback(questions, answers):
+    feedback = []
+    for question in questions:
+        chosen = answers.get(question['id'])
+        labels = dict(question['options'])
+        labels['0'] = 'Not sure yet'
+        feedback.append({
+            **question, 'is_correct': chosen == question['correct'],
+            'chosen_label': labels.get(chosen, 'No answer'),
+            'correct_label': labels[question['correct']],
+        })
+    return feedback
+
+
+def _clear_readiness(session):
+    # Also discard the per-question keys left by the original enrollment quiz.
+    for key in list(session.keys()):
+        if key == 'quiz_email' or key.startswith(('quiz_part1_', 'quiz_part2_')):
+            del session[key]
+
+
+def _save_readiness(request, part, answers, score, email):
+    session = request.session
+    prefix = f'quiz_part{part}_'
+    # Group only the two parts of this attempt, without copying an authentication
+    # session key (or a signed session cookie) into a submission.
+    attempt_id = session.get('quiz_part1_attempt_id') if part == 2 else None
+    attempt_id = attempt_id or uuid.uuid4().hex
+    with transaction.atomic():
+        submission = QuizSubmission.objects.create(
+            quiz_id=READINESS_IDS[part], session_id=attempt_id, email=email or 'Anonymous',
+            cv_score=None, slam_score=None, estimation_score=None,
+            sensing_score=None, motion_score=None, neural_score=None,
+            total_score=score, **answers,
+        )
+        if part == 1:
+            _clear_readiness(session)
+        session.update({
+            'quiz_part1_attempt_id': attempt_id, 'quiz_email': email,
+            'quiz_readiness_revision': str(submission.pk),
+            prefix + 'version': readiness.VERSION, prefix + 'answers': answers,
+            prefix + 'score': score, prefix + 'completed': True,
+            prefix + 'completed_at': _date_label(submission.submission_date),
+        })
+        # With the portal's database sessions the row and its completion marker
+        # commit together. SessionMiddleware will send the cookie on the redirect.
+        session.save()
+
+
+def _readiness_quiz(request, part):
+    session = request.session
+    part1_score = _completed_score(session, 1)
+    if part == 2 and (part1_score is None or part1_score < READINESS_MINIMUM[1]):
+        return redirect(READINESS_URLS[1])
+
+    questions = readiness.PARTS[part]
+    score = _completed_score(session, part)
+    eligible, final_score = get_certificate_eligibility(request)
+    context = {
+        'part': part, 'questions': questions, 'question_version': readiness.VERSION,
+        'attempt_revision': session.get('quiz_readiness_revision', 'new'),
+        'email': _quiz_email(session), 'show_results': False, 'feedback': (),
+        'score': score, 'passed': score is not None and score >= READINESS_MINIMUM[part],
+        'part1_score': part1_score, 'eligible_for_certificate': eligible,
+        'final_score': final_score, 'error': '',
+    }
+    if eligible:
+        completed_at = session.get('quiz_part2_completed_at')
+        context['completion_label'] = (
+            'Completed: ' + completed_at if completed_at else
+            'This earlier quiz did not record a completion date. The PDF will show its issue date.'
+        )
+
+    if request.method in ('GET', 'HEAD'):
+        if score is not None and request.GET.get('retry') != '1':
+            context['show_results'] = True
+            prefix = f'quiz_part{part}_'
+            answers = session.get(prefix + 'answers')
+            if answers and session.get(prefix + 'version') == readiness.VERSION:
+                context['feedback'] = _readiness_feedback(questions, answers)
+        return render(request, 'ses598_readiness.html', context)
+
+    if request.POST.get('question_version') != readiness.VERSION:
+        # Even q1="1" can mean something different. Show fresh choices with none selected.
+        context['error'] = 'The questions have changed. Please answer the current questions below.'
+        return render(request, 'ses598_readiness.html', context, status=400)
+    if request.POST.get('attempt_revision') != context['attempt_revision']:
+        context['error'] = 'Another submission or restart changed this attempt. Your answers were not saved.'
+        return render(request, 'ses598_readiness.html', context, status=409)
+
+    email = context['email'] if part == 2 else request.POST.get('email', '').strip()
+    context['email'] = email
+    answers = {q['id']: request.POST.get(q['id'], '') for q in questions}
+    context['questions'] = [{**q, 'selected': answers[q['id']]} for q in questions]
+    for q in questions:
+        if len(request.POST.getlist(q['id'])) != 1 or (
+                answers[q['id']] != '0' and answers[q['id']] not in dict(q['options'])):
+            context['error'] = 'Choose one answer for every question, including “Not sure yet” if needed.'
+            return render(request, 'ses598_readiness.html', context, status=400)
+    if part == 1 and email:
+        try:
+            QuizSubmission._meta.get_field('email').clean(email, None)
+        except ValidationError:
+            context['error'] = 'Enter a valid email address, or leave it blank to continue anonymously.'
+            return render(request, 'ses598_readiness.html', context, status=400)
+
+    score = 100 * sum(answers[q['id']] == q['correct'] for q in questions) / len(questions)
+    try:
+        _save_readiness(request, part, answers, score, email)
+    except DatabaseError:
+        logger.exception('Could not save SES 598 readiness part %s', part)
+        context['error'] = 'Your submission could not be saved. Please try again.'
+        return render(request, 'ses598_readiness.html', context, status=500)
+    return redirect(READINESS_URLS[part])
+
+
+@require_http_methods(['GET', 'HEAD', 'POST'])
 def ses598_quiz(request):
-    """Render the SES598 proficiency quiz page with user identification and MCQs"""
-    # MCQ answers with explanations
-    mcq_answers = {
-        'q1': {
-            'correct': '3',  # SLAM purpose
-            'explanation': 'SLAM (Simultaneous Localization and Mapping) is primarily used for robot navigation and mapping in unknown environments. It combines sensor data to build a map while simultaneously tracking the robot\'s position.'
-        },
-        'q2': {
-            'correct': '2',  # LiDAR
-            'explanation': 'LiDAR (Light Detection and Ranging) uses laser pulses to measure distances. It provides accurate 3D point clouds of the environment, making it ideal for mapping and obstacle detection.'
-        },
-        'q3': {
-            'correct': '1',  # Occupancy grid
-            'explanation': 'Occupancy grid mapping represents the environment as a grid where each cell has a probability of being occupied. This probabilistic approach helps handle sensor uncertainty.'
-        },
-        'q4': {
-            'correct': '1',  # GPS challenge
-            'explanation': 'GPS signals are significantly attenuated by buildings and terrain, making indoor and urban canyon navigation challenging. Alternative localization methods are often needed.'
-        },
-        'q5': {
-            'correct': '2',  # Path planning
-            'explanation': 'Path planning algorithms must balance multiple objectives including path length, safety margins, energy efficiency, and kinematic constraints.'
-        }
-    }
+    return _readiness_quiz(request, 1)
 
-    if request.method == 'POST':
-        # Get user identification (empty string becomes Anonymous)
-        email = request.POST.get('email', '').strip()
-        if email:
-            # Store email in session for part 2
-            request.session['quiz_email'] = email
-            request.session.modified = True  # Ensure session is saved
-        else:
-            email = 'Anonymous'
-        
-        # Calculate score and track answers
-        score = 0.0
-        part1_answers = {}
-        feedback = {}
-        for q, ans_data in mcq_answers.items():
-            student_ans = request.POST.get(q, '')
-            correct_ans = ans_data['correct']
-            if student_ans == correct_ans:
-                score += 1.0
-            # Store answer and feedback
-            part1_answers[q] = student_ans
-            feedback[q] = {
-                'student_answer': student_ans,
-                'correct_answer': correct_ans,
-                'is_correct': student_ans == correct_ans,
-                'explanation': ans_data['explanation']
-            }
-            # Store answer in session
-            request.session[f'quiz_part1_{q}'] = student_ans
 
-        # Calculate total score percentage using floating-point division
-        total_score = (score / float(len(mcq_answers))) * 100.0
-
-        # Store the part 1 results in session
-        request.session['quiz_part1_score'] = total_score
-        request.session['quiz_part1_completed'] = True
-        request.session.modified = True  # Ensure session is saved
-
-        # Save Part 1 results to database
-        quiz_submission = QuizSubmission(
-            quiz_id='SES598',
-            session_id=request.session.session_key,
-            email=email,
-            total_score=total_score,
-            cv_score=total_score,  # Part 1 score
-            slam_score=0.0,  # Part 2 not completed yet
-            q1=part1_answers.get('q1', ''),
-            q2=part1_answers.get('q2', ''),
-            q3=part1_answers.get('q3', ''),
-            q4=part1_answers.get('q4', ''),
-            q5=part1_answers.get('q5', '')
-        )
-        quiz_submission.save()
-
-        # Check certificate eligibility
-        eligible, final_score = get_certificate_eligibility(request)
-
-        context = {
-            'show_results': True,
-            'score': total_score,
-            'email': email,
-            'eligible_for_certificate': eligible,
-            'final_score': final_score,
-            'part2_completed': request.session.get('quiz_part2_completed', False),
-            'feedback': feedback  # Add feedback to context
-        }
-        return render(request, 'ses598_rem_quiz.html', context)
-
-    # GET request - display fresh quiz with stored email if available
-    stored_email = request.session.get('quiz_email', '')
-    context = {
-        'show_results': False,
-        'email': stored_email if stored_email else 'Anonymous',
-        'eligible_for_certificate': False
-    }
-    return render(request, 'ses598_rem_quiz.html', context)
-
+@require_http_methods(['GET', 'HEAD', 'POST'])
 def ses598_quiz_part2(request):
-    """Render Part 2 of the SES598 quiz focusing on tutorial concepts"""
-    # Tutorial concept MCQ answers with explanations
-    mcq_answers = {
-        'q1': {
-            'correct': '2',  # Stereo vision baseline
-            'explanation': 'A 0.5m baseline provides the optimal balance between depth resolution and feature matching reliability. Larger baselines improve depth resolution but make feature matching more difficult due to perspective changes.',
-            'question_text': 'In the multi-view geometry tutorial with a 35mm focal length camera observing a rock formation at 10 meters, what baseline setting provides the best balance between feature matching confidence and depth estimation accuracy?',
-            'options': [
-                {'value': '1', 'text': '0.2 meters (minimal parallax, easy matching but poor depth resolution)'},
-                {'value': '2', 'text': '0.5 meters (balanced parallax and matching with good depth resolution)'},
-                {'value': '3', 'text': '1.0 meters (strong depth resolution but challenging feature matching)'},
-                {'value': '4', 'text': '2.0 meters (optimal depth resolution but impractical for feature matching)'}
-            ]
-        },
-        'q2': {
-            'correct': '2',  # SLAM loop closure
-            'explanation': 'Loop closure in SLAM is crucial for reducing accumulated drift by recognizing previously visited locations. This helps maintain global map consistency and improves localization accuracy.',
-            'question_text': 'In SLAM, what is the primary purpose of loop closure detection?',
-            'options': [
-                {'value': '1', 'text': 'To detect moving objects (dynamic environment handling)'},
-                {'value': '2', 'text': 'To reduce accumulated drift by recognizing previously visited locations (global consistency)'},
-                {'value': '3', 'text': 'To plan the shortest path (navigation optimization)'},
-                {'value': '4', 'text': 'To calibrate sensors (hardware optimization)'}
-            ]
-        },
-        'q3': {
-            'correct': '3',  # Kalman filter parameters
-            'explanation': 'For fast-moving robots, high process and measurement noise settings provide more robust estimation. This accounts for rapid state changes and potential sensor reliability issues at high speeds.',
-            'question_text': 'For a fast-moving robot using sensor fusion with a Kalman filter, which noise parameter configuration would provide the most robust state estimation?',
-            'options': [
-                {'value': '1', 'text': 'Low process noise, high measurement noise (trust model more than sensors)'},
-                {'value': '2', 'text': 'High process noise, low measurement noise (trust sensors more than model)'},
-                {'value': '3', 'text': 'High process noise, high measurement noise (conservative estimation)'},
-                {'value': '4', 'text': 'Low process noise, low measurement noise (aggressive estimation)'}
-            ]
-        },
-        'q4': {
-            'correct': '3',  # Sampling strategy
-            'explanation': 'Information gain-based sampling is most efficient as it adaptively focuses resources on areas that provide the most valuable information, optimizing exploration in resource-constrained scenarios.',
-            'question_text': 'Which sampling strategy is most efficient for exploring an unknown environment with limited resources?',
-            'options': [
-                {'value': '1', 'text': 'Random sampling (unbiased but inefficient coverage)'},
-                {'value': '2', 'text': 'Grid-based sampling (systematic but rigid coverage)'},
-                {'value': '3', 'text': 'Information gain-based sampling (adaptive and efficient)'},
-                {'value': '4', 'text': 'Uniform sampling (consistent but inflexible coverage)'}
-            ]
-        },
-        'q5': {
-            'correct': '1',  # Error type in rock mapping
-            'explanation': 'This question opens up a rich discussion and does not have a single definitive answer. In the context of sample collection on Mars, every rock sample collected must be carefully chosen since it will be cached and returned to Earth for detailed analysis. Given that the mission can only accommodate a limited number of samples (e.g., 30 in total), the strategy must balance the risk of overlooking significant scientific discoveries (false negatives) with the cost of retrieving less meaningful samples (false positives). Optimizing this trade-off involves evaluating the expected utility of each sample within the constraints of the mission. For the sake of this explanation, we commit to one perspective while recognizing the complexity and multi-objective nature of this decision. Type I errors (false positives) are more critical to minimize because they waste limited resources on incorrect samples. In resource-constrained scenarios like Mars exploration, wasting collection opportunities on wrong samples is more costly than missing some potential targets.',
-            'question_text': 'Balancing Error Trade-offs in Automated Rock Mapping for Planetary Exploration\n\nIn the context of a Mars rover mission where the rover can cache up to 30 samples (batch size k=30), consider the following:\n\n    Resource Constraints: Each sample collection attempt is costly, and storage is limited to 30 samples.\n    Mission Objectives: Success depends on collecting scientifically valuable rock samples.\n    Error Scenarios:\n        Type I Error (False Positive): Incorrectly identifying a non-target rock as a target, wasting resources and storage space.\n        Type II Error (False Negative): Missing a target rock by classifying it as non-target, potentially losing valuable discoveries.',
-            'options': [
-                {'value': '1', 'text': 'Type I Error (False Positives) – Wasting resources on non-target samples is more costly'},
-                {'value': '2', 'text': 'Type II Error (False Negatives) – Missing potential discoveries is more costly'},
-                {'value': '3', 'text': 'Both errors are equally important to minimize'},
-                {'value': '4', 'text': 'Neither error matters as long as some samples are collected'}
-            ]
-        }
-    }
+    return _readiness_quiz(request, 2)
 
-    # Get email from session, ensure it's properly retrieved
-    email = request.session.get('quiz_email', '')
-    part1_completed = request.session.get('quiz_part1_completed', False)
-    
-    # If part 1 is not completed, redirect to part 1
-    if not part1_completed:
-        return redirect('ses598_quiz')
 
-    if request.method == 'POST':
-        # Get user identification from POST, fallback to session email if empty
-        submitted_email = request.POST.get('email', '').strip()
-        if submitted_email:
-            email = submitted_email
-            # Store email in session for future use
-            request.session['quiz_email'] = email
-            request.session.modified = True  # Ensure session is saved
-        elif not email:
-            email = 'Anonymous'
-        
-        # Calculate score and track answers
-        score = 0.0
-        part2_answers = {}
-        feedback = {}
-        for q, ans_data in mcq_answers.items():
-            student_ans = str(request.POST.get(q, ''))  # Ensure string type
-            correct_ans = str(ans_data['correct'])      # Ensure string type
-            # Store answer first
-            part2_answers[q] = student_ans
-            # Then check correctness
-            is_correct = student_ans == correct_ans
-            if is_correct:
-                score += 1.0
-            # Store feedback with question text and options
-            feedback[q] = {
-                'student_answer': student_ans,
-                'correct_answer': correct_ans,
-                'is_correct': is_correct,
-                'explanation': ans_data['explanation'],
-                'question_text': ans_data['question_text'],
-                'options': ans_data['options']
-            }
-
-        # Calculate total score percentage using floating-point division
-        total_score = (score / float(len(mcq_answers))) * 100.0
-
-        # Store the part 2 results in session
-        request.session['quiz_part2_score'] = total_score
-        request.session['quiz_part2_completed'] = True
-        request.session.modified = True  # Ensure session is saved
-
-        # Check certificate eligibility
-        eligible, final_score = get_certificate_eligibility(request)
-
-        # Track if any questions were answered correctly
-        any_correct = False
-        for q in mcq_answers.keys():
-            is_correct = feedback[q]['is_correct']
-            if is_correct:
-                any_correct = True
-            # Store individual question correctness in session
-            request.session[f'quiz_part2_{q}_correct'] = is_correct
-
-        # Create a fresh submission for Part 2
-        quiz_submission = QuizSubmission(
-            quiz_id='SES598_Part2',  # Distinct quiz_id for Part 2
-            session_id=request.session.session_key,
-            email=email,
-            total_score=total_score,  # Just Part 2 score
-            cv_score=0.0,  # Not applicable for Part 2
-            slam_score=total_score,  # Part 2 score
-            # Store Part 2 answers sequentially in q1-q5
-            q1=part2_answers.get('q1', ''),  # Stereo vision baseline
-            q2=part2_answers.get('q2', ''),  # SLAM loop closure
-            q3=part2_answers.get('q3', ''),  # Kalman filter parameters
-            q4=part2_answers.get('q4', ''),  # Sampling strategy
-            q5=part2_answers.get('q5', '')   # Error type in rock mapping
-        )
-        quiz_submission.save()
-
-        context = {
-            'show_results': True,
-            'score': total_score,
-            'email': email,
-            'eligible_for_certificate': eligible,
-            'final_score': final_score,
-            'feedback': feedback,
-            'any_correct': any_correct,  # Add this to context
-            'part1_score': request.session.get('quiz_part1_score', 0.0)  # Add Part 1 score
-        }
-        return render(request, 'ses598_rem_quiz_part2.html', context)
-
-    # GET request - display quiz with stored email if available
-    context = {
-        'show_results': False,
-        'email': email if email else 'Anonymous',
-        'part1_completed': True,
-        'part1_score': request.session.get('quiz_part1_score', 0.0),
-        'eligible_for_certificate': False
-    }
-    return render(request, 'ses598_rem_quiz_part2.html', context)
-
+@require_POST
 def reset_quiz(request):
-    """Reset quiz state while preserving session ID"""
-    # Clear quiz results but keep session ID
-    session_id = request.session.get('openuav_session_id')
-    quiz_keys = ['quiz_email', 'quiz_part1_score', 'quiz_part2_score', 
-                'quiz_part1_completed', 'quiz_part2_completed']
-    
-    for key in quiz_keys:
-        if key in request.session:
-            del request.session[key]
-    
-    # Restore session ID if it existed
-    if session_id:
-        request.session['openuav_session_id'] = session_id
-    
+    """Start over without changing submissions or other activities in this session."""
+    _clear_readiness(request.session)
+    request.session['quiz_readiness_revision'] = uuid.uuid4().hex
     return redirect('ses598_quiz')
 
 # Learning outcomes for SES 598. In get_ses598_course_data(): data['outcomes_intro'] = OUTCOMES_INTRO,
@@ -1999,7 +1788,6 @@ def openuav_home_view(request):
     return redirect('openuav_manager:container_list')
 
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
 
 @csrf_exempt
 @require_http_methods(["GET", "OPTIONS"])
@@ -2208,212 +1996,94 @@ from django.contrib.admin.views.decorators import staff_member_required
 
 @staff_member_required
 def quiz_admin_view(request):
-    """Admin view for quiz statistics with filtering by quiz ID"""
-    # Get all available quiz IDs from the database
+    """Report stored scores and latest responses, keeping quiz editions separate."""
+    from itertools import groupby
+
+    banks = {quiz_id: readiness.PARTS[part] for part, quiz_id in READINESS_IDS.items()}
     all_quiz_ids = QuizSubmission.objects.values_list('quiz_id', flat=True).distinct().order_by('quiz_id')
-    
-    # Get selected quiz ID from request parameters or use None (which will show all)
-    selected_quiz_id = request.GET.get('quiz_id', None)
-    
-    # Filter submissions by quiz ID if specified
+    selected_quiz_id = request.GET.get('quiz_id')
+    submissions = QuizSubmission.objects.order_by('quiz_id', '-submission_date', '-pk')
     if selected_quiz_id:
-        submissions_filter = {'quiz_id': selected_quiz_id}
-    else:
-        submissions_filter = {}
-    
-    # Get all unique emails with the filter
-    submissions = QuizSubmission.objects.filter(**submissions_filter).values('email').distinct()
-    
-    # Collect all quiz IDs for the emails (could be multiple per email)
-    quiz_ids_per_email = {}
-    for submission in submissions:
-        email = submission['email']
-        quiz_ids_per_email[email] = list(QuizSubmission.objects.filter(
-            email=email
-        ).values_list('quiz_id', flat=True).distinct())
-    
-    # Get question statistics for each quiz ID
+        submissions = submissions.filter(quiz_id=selected_quiz_id)
+
+    groups = {}
     quiz_statistics = {}
-    for quiz_id in all_quiz_ids:
-        if selected_quiz_id and quiz_id != selected_quiz_id:
-            continue
-            
-        # Get the latest submission for each email for this quiz ID
-        latest_submissions = []
-        for email_obj in submissions:
-            email = email_obj['email']
-            submission = QuizSubmission.objects.filter(
-                email=email, 
-                quiz_id=quiz_id
-            ).order_by('-submission_date').first()
-            
-            if submission:
-                latest_submissions.append(submission)
-        
-        # Skip if no submissions for this quiz ID
-        if not latest_submissions:
-            continue
-        
-        # Analyze question responses
-        questions_stats = {}
-        num_questions = 15  # Default to 15 questions (could be made dynamic)
-        
-        # For retrospective quiz, adjust based on quiz_id
-        if quiz_id == "SES598_2025_RETRO_P1" or quiz_id == "SES598_2025_RETRO_P2":
-            # Get correct answers from quiz_views.py for retrospective quiz
-            correct_answers = json.loads(get_correct_answers())
-            
-            # For part 1, check questions 1-15
-            if quiz_id == "SES598_2025_RETRO_P1":
-                question_range = range(1, 16)
-            # For part 2, check questions 16-25, stored in q1-q10
-            else:
-                question_range = range(1, 11)
-                
-            for i in question_range:
-                q_key = f'q{i}'
-                
-                # For part 2, map to the original question number
-                if quiz_id == "SES598_2025_RETRO_P2":
-                    original_q_num = i + 15
-                    correct_q_key = f'q{original_q_num}'
-                else:
-                    correct_q_key = q_key
-                
-                # Get correct answer
-                correct = correct_answers.get(correct_q_key, '')
-                
-                # Count submissions for this question
-                total_answers = 0
-                correct_answers_count = 0
-                answer_distribution = {}
-                
-                for submission in latest_submissions:
-                    answer = getattr(submission, q_key, '')
-                    if answer:
-                        total_answers += 1
-                        if answer not in answer_distribution:
-                            answer_distribution[answer] = 0
-                        answer_distribution[answer] += 1
-                        
-                        # Check if correct
-                        if answer == correct:
-                            correct_answers_count += 1
-                
-                # Calculate correctness percentage
-                correct_percentage = (correct_answers_count / total_answers * 100) if total_answers > 0 else 0
-                
-                questions_stats[q_key] = {
-                    'total_answers': total_answers,
-                    'correct_answers': correct_answers_count,
-                    'correct_percentage': correct_percentage,
-                    'answer_distribution': answer_distribution,
-                    'correct_answer': correct
-                }
+    chart_data = []
+    for quiz_id, rows in groupby(submissions.iterator(), key=lambda row: row.quiz_id):
+        bank = banks.get(quiz_id)
+        retro_p2 = quiz_id == 'SES598_2025_RETRO_P2'
+        if bank:
+            questions = {q['id']: {'topic': q['topic'], 'correct_answer': q['correct']} for q in bank}
         else:
-            # For other quizzes, simple count-based analysis
-            for i in range(1, num_questions + 1):
-                q_key = f'q{i}'
-                
-                # Count submissions for this question
-                total_answers = 0
-                answer_distribution = {}
-                
-                for submission in latest_submissions:
-                    answer = getattr(submission, q_key, '')
-                    if answer:
-                        total_answers += 1
-                        if answer not in answer_distribution:
-                            answer_distribution[answer] = 0
-                        answer_distribution[answer] += 1
-                
-                questions_stats[q_key] = {
-                    'total_answers': total_answers,
-                    'answer_distribution': answer_distribution
-                }
-        
-        # Calculate score statistics
-        scores = [submission.total_score for submission in latest_submissions]
-        avg_score = sum(scores) / len(scores) if scores else 0
-        
+            questions = {f'q{i}': {} for i in range(1, 11 if retro_p2 else 16)}
+            if retro_p2 or quiz_id == 'SES598_2025_RETRO_P1':
+                retro_key = json.loads(get_correct_answers())
+                for i, (key, stats) in enumerate(questions.items(), start=16):
+                    stats['correct_answer'] = retro_key[f'q{i}' if retro_p2 else key]
+        for stats in questions.values():
+            stats.update(total_answers=0, answer_distribution={})
+            if 'correct_answer' in stats:
+                stats['correct_answers'] = 0
+
+        seen = set()
+        histogram = [0] * 10
+        total_score = 0
+        for row in rows:
+            anonymous = bool(bank) and row.email in ('Anonymous', '', None)
+            if anonymous:
+                # This ID links parts/retries of an attempt, not people. Keep it
+                # server-side. If missing, there is no basis to link two rows.
+                group = ('attempt', row.session_id) if row.session_id else ('row', row.pk)
+            else:
+                group = ('email', row.email)
+            result = groups.setdefault(group, {
+                'email': '' if anonymous else row.email,
+                'is_anonymous_attempt': anonymous,
+                'quiz_attempts': [],
+            })
+            latest = group not in seen
+            if latest:
+                seen.add(group)
+                total_score += row.total_score
+                histogram[min(int(max(0, min(100, row.total_score)) // 10), 9)] += 1
+
+            answers = {}
+            for i, (key, stats) in enumerate(questions.items(), start=16):
+                answer = getattr(row, key)
+                detail = {'answer': answer}
+                if 'correct_answer' in stats and answer:
+                    detail['is_correct'] = answer == stats['correct_answer']
+                answers[f'q{i}' if retro_p2 else key] = detail
+                if latest and answer:
+                    stats['total_answers'] += 1
+                    counts = stats['answer_distribution']
+                    counts[answer] = counts.get(answer, 0) + 1
+                    if detail.get('is_correct'):
+                        stats['correct_answers'] += 1
+            result['quiz_attempts'].append({
+                'quiz_id': quiz_id, 'score': row.total_score,
+                'submission_date': row.submission_date, 'questions': answers, 'is_latest': latest,
+            })
+
+        rates = []
+        for stats in questions.values():
+            if 'correct_answer' in stats:
+                count = stats['total_answers']
+                stats['correct_percentage'] = stats['correct_answers'] * 100 / count if count else None
+                rates.append(stats['correct_percentage'])
         quiz_statistics[quiz_id] = {
-            'submissions_count': len(latest_submissions),
-            'average_score': avg_score,
-            'questions_stats': questions_stats
+            'submissions_count': len(seen), 'average_score': total_score / len(seen),
+            'questions_stats': questions, 'is_scored': bool(rates), 'is_readiness': bool(bank),
         }
-    
-    # Get individual results for all emails
-    results = []
-    for submission in submissions:
-        email = submission['email']
-        
-        # Create a result entry for each email
-        result = {
-            'email': email,
-            'quiz_attempts': []
-        }
-        
-        # Get ALL submissions for this email (not just latest)
-        for quiz_id in all_quiz_ids:
-            if selected_quiz_id and quiz_id != selected_quiz_id:
-                continue
-                
-            # Get ALL submissions for this quiz ID, ordered by date (newest first)
-            quiz_submissions = QuizSubmission.objects.filter(
-                email=email, 
-                quiz_id=quiz_id
-            ).order_by('-submission_date')
-            
-            # Process each submission
-            for quiz_submission in quiz_submissions:
-                # For retrospective quiz parts, adjust the question mapping
-                questions_data = {}
-                if quiz_id == "SES598_2025_RETRO_P1":
-                    # For part 1, questions 1-15 map directly
-                    for i in range(1, 16):
-                        q_key = f'q{i}'
-                        questions_data[q_key] = {
-                            'answer': getattr(quiz_submission, q_key, ''),
-                        }
-                elif quiz_id == "SES598_2025_RETRO_P2":
-                    # For part 2, q1-q10 map to original questions 16-25
-                    for i in range(1, 11):
-                        q_key = f'q{i}'
-                        orig_q_key = f'q{i + 15}'  # Map to original question number
-                        questions_data[orig_q_key] = {
-                            'answer': getattr(quiz_submission, q_key, ''),
-                        }
-                else:
-                    # For other quizzes, map directly
-                    for i in range(1, 16):  # Assuming max 15 questions
-                        q_key = f'q{i}'
-                        if hasattr(quiz_submission, q_key):
-                            questions_data[q_key] = {
-                                'answer': getattr(quiz_submission, q_key, ''),
-                            }
-                
-                # Add submission data to result
-                result['quiz_attempts'].append({
-                    'quiz_id': quiz_id,
-                    'score': quiz_submission.total_score,
-                    'submission_date': quiz_submission.submission_date,
-                    'questions': questions_data,
-                    'is_latest': quiz_submissions.first() == quiz_submission  # Flag to indicate if this is the latest submission
-                })
-        
-        # Add to results list
-        results.append(result)
-    
-    # Sort results by email
-    results.sort(key=lambda x: x['email'])
-    
+        chart_data.append({'quiz_id': quiz_id, 'histogram': histogram, 'rates': rates})
+
     context = {
         'all_quiz_ids': all_quiz_ids,
         'selected_quiz_id': selected_quiz_id,
         'quiz_statistics': quiz_statistics,
-        'results': results
+        'chart_data': chart_data,
+        'results': sorted(groups.values(), key=lambda result: result['email']),
     }
-    
     return render(request, 'quiz_admin.html', context)
 
 def ses598_course(request):

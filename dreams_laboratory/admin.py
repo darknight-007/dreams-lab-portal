@@ -82,6 +82,8 @@ class QuizSubmissionAdmin(admin.ModelAdmin):
         quiz_types = {
             'SES598': 'Enrollment Quiz P1',
             'SES598_Part2': 'Enrollment Quiz P2',
+            'S27RDY1': 'SES 598 Spring 2027 readiness P1: Reading rover data',
+            'S27RDY2': 'SES 598 Spring 2027 readiness P2: Judging the evidence',
             'SES598_2025_RETRO_P1': 'Retrospective Q1-15',
             'SES598_2025_RETRO_P2': 'Retrospective Q16-25'
         }

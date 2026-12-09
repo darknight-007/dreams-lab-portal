@@ -30,6 +30,9 @@
     </div>
     
     <!-- Summary Statistics for Selected Quiz(zes) -->
+    <p class="mt-4">Counts, averages, and charts use the latest submission per quiz and email.
+        For readiness quizzes without an email, each attempt group is counted separately.
+        These counts do not measure unique students.</p>
     <div class="row mt-4">
         {% for quiz_id, stats in quiz_statistics.items %}
         <div class="col-md-4">
@@ -38,7 +41,7 @@
                     <h5 class="card-title mb-0">{{ quiz_id }}</h5>
                 </div>
                 <div class="card-body">
-                    <p><strong>Total Submissions:</strong> {{ stats.submissions_count }}</p>
+                    <p><strong>Latest submissions:</strong> {{ stats.submissions_count }}</p>
                     <p><strong>Average Score:</strong> {{ stats.average_score|floatformat:1 }}%</p>
                 </div>
             </div>
@@ -85,13 +88,14 @@
             <h5 class="card-title mb-0">Question Analysis: {{ quiz_id }}</h5>
         </div>
         <div class="card-body">
+            {% if stats.is_readiness %}<p>Answer 0 means “Not sure yet” and counts as incorrect.</p>{% endif %}
             <div class="table-responsive">
                 <table class="table table-striped table-hover">
                     <thead>
                         <tr>
                             <th>Question</th>
                             <th>Total Answers</th>
-                            {% if "SES598_2025_RETRO" in quiz_id %}
+                            {% if stats.is_scored %}
                             <th>Correct Answers</th>
                             <th>Correctness %</th>
                             <th>Correct Answer</th>
@@ -102,11 +106,11 @@
                     <tbody>
                         {% for q_key, q_stats in stats.questions_stats.items %}
                         <tr>
-                            <td>{{ q_key }}</td>
+                            <td>{{ q_key }}{% if q_stats.topic %}: {{ q_stats.topic }}{% endif %}</td>
                             <td>{{ q_stats.total_answers }}</td>
-                            {% if "SES598_2025_RETRO" in quiz_id %}
+                            {% if stats.is_scored %}
                             <td>{{ q_stats.correct_answers }}</td>
-                            <td>{{ q_stats.correct_percentage|floatformat:1 }}%</td>
+                            <td>{% if q_stats.total_answers %}{{ q_stats.correct_percentage|floatformat:1 }}%{% else %}—{% endif %}</td>
                             <td>{{ q_stats.correct_answer }}</td>
                             {% endif %}
                             <td>
@@ -115,7 +119,7 @@
                                     <div class="answer-item">
                                         <span class="answer-option">{{ answer }}</span>: 
                                         <span class="answer-count">{{ count }}</span>
-                                        {% if "SES598_2025_RETRO" in quiz_id and answer == q_stats.correct_answer %}
+                                        {% if stats.is_scored and answer == q_stats.correct_answer %}
                                         <span class="badge bg-success">Correct</span>
                                         {% endif %}
                                     </div>
@@ -134,7 +138,7 @@
     <!-- Individual Results Table -->
     <div class="card mt-5">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">Individual Results</h5>
+            <h5 class="card-title mb-0">Submission History</h5>
             <div>
                 <button id="toggleSubmissionsBtn" class="btn btn-sm btn-light" data-show-all="true">
                     <i class="fas fa-filter me-1"></i> Show Latest Only
@@ -146,7 +150,7 @@
                 <table class="table table-striped table-hover">
                     <thead>
                         <tr>
-                            <th>Email</th>
+                            <th>Email / attempt group</th>
                             <th>Quiz ID</th>
                             <th>Score</th>
                             <th>Submission Date</th>
@@ -156,14 +160,17 @@
                     </thead>
                     <tbody>
                         {% for result in results %}
-                            {% with total_attempts=result.quiz_attempts|length %}
                             {% for attempt in result.quiz_attempts %}
                             <tr class="submission-row {% if attempt.is_latest %}latest-submission{% else %}previous-submission{% endif %} {% if attempt.is_latest %}table-primary{% endif %}">
                                 <td>
                                     {% if forloop.first %}
+                                    {% if result.is_anonymous_attempt %}
+                                    Anonymous attempt group {{ forloop.parentloop.counter }}
+                                    {% else %}
                                     <span class="email-obfuscated" data-email="{{ result.email }}" style="cursor: pointer;">
                                         {{ result.email|slice:":3" }}***{{ result.email|slice:"-10:" }}
                                     </span>
+                                    {% endif %}
                                     {% endif %}
                                 </td>
                                 <td>{{ attempt.quiz_id }}</td>
@@ -178,35 +185,25 @@
                                 </td>
                                 <td>
                                     <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="collapse" 
-                                            data-bs-target="#collapse-{{ result.email|slugify }}-{{ attempt.quiz_id|slugify }}-{{ forloop.counter }}" 
+                                            data-bs-target="#collapse-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"
                                             aria-expanded="false">
                                         Show Answers
                                     </button>
                                 </td>
                             </tr>
-                            <tr class="collapse" id="collapse-{{ result.email|slugify }}-{{ attempt.quiz_id|slugify }}-{{ forloop.counter }}">
+                            <tr class="collapse{% if not attempt.is_latest %} previous-submission{% endif %}" id="collapse-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
                                 <td colspan="6">
                                     <div class="card card-body bg-light">
-                                        <h6>Student Answers</h6>
+                                        <h6>Submitted Answers</h6>
                                         <div class="row">
                                             {% for q_key, q_data in attempt.questions.items %}
                                             <div class="col-md-3 mb-2">
                                                 <div class="answer-detail">
                                                     <strong>{{ q_key }}:</strong> {{ q_data.answer }}
-                                                    {% if "SES598_2025_RETRO" in attempt.quiz_id %}
-                                                        {% for quiz_id, stats in quiz_statistics.items %}
-                                                            {% if quiz_id == attempt.quiz_id %}
-                                                                {% for stat_q_key, q_stats in stats.questions_stats.items %}
-                                                                    {% if stat_q_key == q_key %}
-                                                                        {% if q_data.answer == q_stats.correct_answer %}
-                                                                        <span class="badge bg-success">✓</span>
-                                                                        {% else %}
-                                                                        <span class="badge bg-danger">✗</span>
-                                                                        {% endif %}
-                                                                    {% endif %}
-                                                                {% endfor %}
-                                                            {% endif %}
-                                                        {% endfor %}
+                                                    {% if q_data.is_correct == True %}
+                                                    <span class="badge bg-success">✓</span>
+                                                    {% elif q_data.is_correct == False %}
+                                                    <span class="badge bg-danger">✗</span>
                                                     {% endif %}
                                                 </div>
                                             </div>
@@ -216,7 +213,6 @@
                                 </td>
                             </tr>
                             {% endfor %}
-                            {% endwith %}
                         {% empty %}
                         <tr>
                             <td colspan="6" class="text-center">No results found.</td>
@@ -293,9 +289,10 @@ tr.table-separator td {
 
 {% endblock %}
 
-{% block extra_scripts %}
+{% block extra_js %}
 <!-- Include Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+{{ chart_data|json_script:"quiz-chart-data" }}
 
 <script>
 /* eslint-disable */
@@ -372,7 +369,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Get solid version of color
         getSolidColor: function(color) {
-            return color.replace(/[0-9].[0-9]/, '1.0');
+            return color.replace(/[\d.]+\)$/, '1)');
         },
         
         // Get canvas context safely
@@ -394,6 +391,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     {% if quiz_statistics %}
+    const quizzes = JSON.parse(document.getElementById('quiz-chart-data').textContent);
     // Create score distribution chart
     const createScoreDistributionChart = function() {
         const ctx = chartUtils.getContext('scoreDistributionChart');
@@ -415,31 +413,16 @@ document.addEventListener('DOMContentLoaded', function() {
             chartUtils.colors.red
         ];
         
-        {% for quiz_id, stats in quiz_statistics.items %}
-        // Create histogram data for this quiz
-        const histogramData = Array(10).fill(0); // 10 bins from 0-100%
-        
-        // Count scores in each bin
-        {% for result in results %}
-            {% for attempt in result.quiz_attempts %}
-                {% if attempt.quiz_id == quiz_id and attempt.is_latest %}
-                    // Calculate which bin this score belongs in
-                    const score = {{ attempt.score }};
-                    const binIndex = Math.min(Math.floor(score / 10), 9); // 0-9 index for bins
-                    histogramData[binIndex]++;
-                {% endif %}
-            {% endfor %}
-        {% endfor %}
-        
-        // Add dataset for this quiz
-        datasets.push({
-            label: '{{ quiz_id }}',
-            data: histogramData,
-            backgroundColor: colors[datasets.length % colors.length],
-            borderColor: chartUtils.getSolidColor(colors[datasets.length % colors.length]),
-            borderWidth: 1
+        quizzes.forEach(function(quiz, i) {
+            const color = colors[i % colors.length];
+            datasets.push({
+                label: quiz.quiz_id,
+                data: quiz.histogram,
+                backgroundColor: color,
+                borderColor: chartUtils.getSolidColor(color),
+                borderWidth: 1
+            });
         });
-        {% endfor %}
         
         // Debug log the datasets
         chartUtils.logChartData('Score Distribution', datasets);
@@ -460,7 +443,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return `${context.dataset.label}: ${context.raw} students`;
+                                return `${context.dataset.label}: ${context.raw} latest submissions`;
                             }
                         }
                     },
@@ -474,7 +457,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         beginAtZero: true,
                         title: {
                             display: true,
-                            text: 'Number of Students'
+                            text: 'Latest submissions'
                         },
                         ticks: {
                             precision: 0
@@ -498,51 +481,29 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Prepare data for stacked bar chart
         const datasets = [];
-        const labels = [];
-        
-        {% for quiz_id, stats in quiz_statistics.items %}
-        {% if "SES598_2025_RETRO" in quiz_id %}
-        // Define colors based on quiz part
-        const isP1 = '{{ quiz_id }}'.includes('P1');
-        const correctColor = isP1 ? chartUtils.colors.green : chartUtils.colors.blue;
-        const incorrectColor = isP1 ? chartUtils.colors.red : chartUtils.colors.yellow;
-        
-        // Collect question data
-        const correctData = [];
-        const incorrectData = [];
-        const questionLabels = [];
-        
-        {% for q_key, q_stats in stats.questions_stats.items %}
-        questionLabels.push('{{ q_key }}');
-        correctData.push({{ q_stats.correct_percentage|floatformat:1 }});
-        incorrectData.push(100 - {{ q_stats.correct_percentage|floatformat:1 }});
-        {% endfor %}
-        
-        // Store labels if first quiz
-        if (labels.length === 0) {
-            labels.push(...questionLabels);
-        }
-        
-        // Add datasets for this quiz
-        datasets.push({
-            label: `{{ quiz_id }} - Correct`,
-            data: correctData,
-            backgroundColor: correctColor,
-            borderColor: chartUtils.getSolidColor(correctColor),
-            borderWidth: 1,
-            stack: '{{ quiz_id }}'
+        const scored = quizzes.filter(quiz => quiz.rates.length);
+        const length = Math.max(0, ...scored.map(quiz => quiz.rates.length));
+        const labels = Array.from({length}, (_, i) => `q${i + 1}`);
+        scored.forEach(function(quiz) {
+            const isP1 = /(?:P1|RDY1)$/.test(quiz.quiz_id);
+            const correctColor = isP1 ? chartUtils.colors.green : chartUtils.colors.blue;
+            const incorrectColor = isP1 ? chartUtils.colors.red : chartUtils.colors.yellow;
+            datasets.push({
+                label: `${quiz.quiz_id} - Correct`,
+                data: quiz.rates,
+                backgroundColor: correctColor,
+                borderColor: chartUtils.getSolidColor(correctColor),
+                borderWidth: 1,
+                stack: quiz.quiz_id
+            }, {
+                label: `${quiz.quiz_id} - Incorrect`,
+                data: quiz.rates.map(rate => rate === null ? null : 100 - rate),
+                backgroundColor: incorrectColor,
+                borderColor: chartUtils.getSolidColor(incorrectColor),
+                borderWidth: 1,
+                stack: quiz.quiz_id
+            });
         });
-        
-        datasets.push({
-            label: `{{ quiz_id }} - Incorrect`,
-            data: incorrectData,
-            backgroundColor: incorrectColor,
-            borderColor: chartUtils.getSolidColor(incorrectColor),
-            borderWidth: 1,
-            stack: '{{ quiz_id }}'
-        });
-        {% endif %}
-        {% endfor %}
         
         // Debug log the datasets
         chartUtils.logChartData('Question Performance', datasets);
