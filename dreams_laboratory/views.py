@@ -12,7 +12,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError, transaction
 from django.utils import timezone
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
 from reportlab.pdfgen import canvas
@@ -619,7 +619,7 @@ def generate_certificate(request):
 
     buffer = BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=letter)
-    pdf.setTitle('SES 598: Space Robotics and AI - Readiness Certificate')
+    pdf.setTitle('SES 598: Autonomous Space Vehicles and AI - Readiness Certificate')
     width, height = letter
     pdf.setFillColorRGB(0.12, 0.17, 0.24)
     pdf.rect(0, height - 2*inch, width, 2*inch, stroke=0, fill=1)
@@ -627,7 +627,7 @@ def generate_certificate(request):
     pdf.setFont('Helvetica-Bold', 24)
     pdf.drawCentredString(width / 2, height - inch, 'Certificate of Completion')
     pdf.setFont('Helvetica', 15)
-    pdf.drawCentredString(width / 2, height - 1.5*inch, 'SES 598: Space Robotics and AI')
+    pdf.drawCentredString(width / 2, height - 1.5*inch, 'SES 598: Autonomous Space Vehicles and AI')
 
     pdf.setFillColorRGB(0.12, 0.17, 0.24)
     pdf.drawString(inch, height - 3*inch, 'Completed both parts of the pre-enrollment readiness quiz:')
@@ -815,15 +815,17 @@ OUTCOMES = [
      'text': 'Compare fixed and adaptive sampling policies at the same budget, and measure how well each predicts observations it did not see.'},
     {'title': 'Validate autonomy in digital twins.',
      'text': 'Test in simulation, grade against ground truth, and report failures as well as successes.'},
-    {'title': 'Coordinate robots and argue safety.',
+    {'title': 'Coordinate multiple vehicles and argue safety.',
      'text': 'Design decentralized strategies, and state what is assumed, measured and guaranteed.'},
+    {'title': 'Train and evaluate a learned policy.',
+     'text': 'Train a policy by imitation or policy search, apply domain randomization, and score it against a classical baseline on a held-out condition.'},
     {'title': 'Ship a working system.',
-     'text': 'Build, test and document an end-to-end autonomous robot as a team, in ROS 2 and PX4.'},
+     'text': 'Build and test an end-to-end autonomous vehicle as a team, using ROS 2 and PX4, and document it in an individual report.'},
 ]
 
 OUTCOMES_CAREERS = (
     'These are the skills behind roles in perception, state estimation, guidance, navigation and control (GNC), '
-    'simulation and robot software, practiced with ROS 2, PX4, Gazebo and Python.'
+    'policy learning, simulation and autonomy software, practiced with ROS 2, PX4, Gazebo and Python.'
 )
 
 
@@ -961,7 +963,7 @@ INTERSTELLAR = {
         'mcq': [
             {'week': 8, 'q': 'Why must the simulator\'s true poses grade an evaluation but never feed the controller?',
              'options': ['they are slow',
-                         'it leaks information the robot would not have, so the score measures the simulator, not the robot',
+                         'it leaks information the vehicle would not have, so the score measures the simulator, not the vehicle',
                          'licensing', 'they are noisy'],
              'answer': 1},
             {'week': 8, 'q': 'The twin\'s autopilot fuses a simulated GPS, which does not exist in lunar orbit. A flight '
@@ -981,7 +983,7 @@ INTERSTELLAR = {
              'answer': 1},
         ],
     },
-    'SLAM and Active Perception': {
+    'Active Perception and SLAM': {
         'thought_experiment': (
             '<b>Keep it in view, or back out.</b> The chaser is blind in a 47-58 deg handover and for the '
             'last 9 cm. Compare keeping the target in view (a constraint or a second camera) with bounding '
@@ -1003,7 +1005,7 @@ INTERSTELLAR = {
              'answer': 1},
         ],
     },
-    'Multi-Robot Coordination and Distributed Learning': {
+    'Policy Learning and Multi-Vehicle Coordination': {
         'thought_experiment': (
             '<b>Two craft agree on a frame.</b> What must the station tell the chaser, and what can the '
             'chaser sense? How does the problem change for a silent target such as debris, and what should '
@@ -1107,7 +1109,7 @@ WORLDS = [
      'link': 'https://github.com/DREAMS-lab/digital-twins/blob/main/papers/moonfall-techreport/moonfall_techreport.pdf',
      'link_text': 'tech report'},
     {'name': 'Bishop Fault Scarp, CA', 'place': '',
-     'mission': ('<b>One sentence, two robots.</b> &ldquo;kestrel, do a 50x50m survey and land on badger, while '
+     'mission': ('<b>One sentence, two vehicles.</b> &ldquo;kestrel, do a 50x50m survey and land on badger, while '
                  'earth rover explores for 10 mins&rdquo; becomes a four-step plan for a stock PX4 quadrotor and '
                  'the Earth Rover, from a symbolic planner. Three of five flights of the sentence completed.'),
      'video': '/static/dreams/images/ses598/ses598_locutus.mp4',
@@ -1143,7 +1145,7 @@ LAB_REPORTS = [
      'url': DEEPGIS_REPO + '/deepgis-techreport/deepgis_techreport.pdf'},
     {'key': 'substrate', 'title': 'DREAMS: A Multi-Agent Physical AI Substrate for Missions Across Digital Twin Worlds',
      'venue': 'DREAMS Lab technical report, December 2026',
-     'what': ('The robot side: one registry and command set across the worlds, a rover that maps and explores '
+     'what': ('The vehicle side: one registry and command set across the worlds, a rover that maps and explores '
               'on command, and one sentence planned and flown by a quadrotor and a rover.'),
      'url': DEEPGIS_REPO + '/dreams-substrate-techreport/dreams_substrate_techreport.pdf'},
     {'key': 'tempe', 'title': 'Experiments on the DeepGIS World Model of Tempe, Arizona',
@@ -1196,11 +1198,11 @@ MODULE_LAB = {
         ('DREAMS substrate report', '#report-substrate'),
         ('The lab digital twins', '#twins'),
     ],
-    'SLAM and Active Perception': [
+    'Active Perception and SLAM': [
         ('Substrate report: a rover that maps and explores', '#report-substrate'),
     ],
-    'Multi-Robot Coordination and Distributed Learning': [
-        ('Substrate report: one sentence, two robots', '#report-substrate'),
+    'Policy Learning and Multi-Vehicle Coordination': [
+        ('Substrate report: one sentence, two vehicles', '#report-substrate'),
         ('CoRAL: a boat and an underwater vehicle', '#report-coral'),
     ],
     'Extreme Environment Operations': [
@@ -1221,7 +1223,7 @@ MOONBASE = {
         'pixel of the hopper\'s 1.2 rad, 640 px camera span on the base?'
     ),
     'Scene Representation, View Synthesis, and Scene Analysis': (
-        '<b>A map two robots can share.</b> The rover keeps an elevation grid; the hopper sees the same ground '
+        '<b>A map two vehicles can share.</b> The rover keeps an elevation grid; the hopper sees the same ground '
         'from 20 m up. Which representation lets the hopper\'s survey improve the rover\'s next drive: a height '
         'grid, a mesh, a splat, or a scene graph of the base\'s modules?'
     ),
@@ -1235,13 +1237,13 @@ MOONBASE = {
         'modules, airlock, arrays, apron. Which relations does one view settle, and which need several? If the '
         'next survey misses an array, when should the world model doubt the array rather than the shadow?'
     ),
-    'SLAM and Active Perception': (
+    'Active Perception and SLAM': (
         '<b>When SLAM runs backwards.</b> On smooth regolith the rover\'s lidar odometry moved 1.6 m the wrong '
         'way while the truth drove forward. Why do flat, repetitive scenes make ICP degenerate, and what could '
         'the rover do to stay observable?'
     ),
-    'Multi-Robot Coordination and Distributed Learning': (
-        '<b>Landing on a robot.</b> The hopper returns to the rover\'s pad once the rover parks. What must the '
+    'Policy Learning and Multi-Vehicle Coordination': (
+        '<b>Landing on a rover.</b> The hopper returns to the rover\'s pad once the rover parks. What must the '
         'two share to land on a rover that is still driving, and who decides when the hopper is low on '
         'propellant and the rover is late?'
     ),
@@ -1262,10 +1264,31 @@ def add_worlds(modules):
     return modules
 
 
+# Suggested final projects: (project, twin, classical baseline, held-out test, starter). Same list as the syllabus PDF.
+SUGGESTED_PROJECTS = [
+    ('Clone the spin-dock controller from logged docking episodes', 'Kiwanis Lake',
+     'Optimization-based dock planner', 'A spin rate or direction not in the logs', 'Episode logs'),
+    ('Learn a correction on top of the classical rendezvous setpoints', 'Kiwanis Lake',
+     'Classical rendezvous guidance', 'A boat speed not used in training', 'Code provided'),
+    ('Policy search for the hoop fly-through, scored with a paired test', 'Kiwanis Lake',
+     'Shipped search planner', 'Starting poses not used in training', 'Code provided'),
+    ('Train on a simplified model with domain randomization, then test in the full simulator', 'Kiwanis Lake',
+     'The same policy trained without randomization', 'The full-simulator run', 'Partial'),
+    ('Learned next-view policy for the scarp survey', 'Bishop Fault Scarp',
+     'Lawnmower and information-gain routes', 'A section of scarp not used in training', 'None'),
+    ('Learned wheel-slip model inside rover model predictive control', 'Moonbase',
+     'Control with the nominal model', 'A slope not used in training', 'None'),
+    ('Learned correction to model predictive control for rendezvous and docking', 'Cis-lunar orbit',
+     'Model predictive control solved as a quadratic program', 'Starting positions not used in training', 'None'),
+    ('Language-to-mission planning with human confirmation', 'Any, through DeepGIS',
+     'Hand-written mission plan', 'Instructions not seen during development', 'None'),
+]
+
+
 def get_ses598_course_data():
     data = {
         'course_info': {
-            'title': 'SES 598: Space Robotics and AI',
+            'title': 'SES 598: Autonomous Space Vehicles and AI',
             'semester': [
                 'Spring 2027',
             ],
@@ -1275,23 +1298,24 @@ def get_ses598_course_data():
             'instructor': 'Dr. Jnaneshwar Das',
             'office_hours': 'TBD',
             'contact': 'jdas5@asu.edu',
-            'description': ('This course introduces robotic exploration for space science and Earth observation. Students '
-                            'design a survey route, control a robot, estimate its motion from images, and decide where '
-                            'to measure next. In an AI sampling experiment, they test whether a policy that learns '
-                            'from observations can outperform a fixed plan on the same budget. Hands-on work draws on '
-                            'ground, aerial and aquatic robots and their digital twins in the '
+            'description': ('This course introduces physical AI for autonomous space vehicles: machines that sense, decide '
+                            'and act in the physical world, for space science and Earth observation. The focus is on '
+                            'vehicles that must navigate without GPS and rely on what their cameras see. Students design '
+                            'a survey route, control a vehicle along it, estimate its motion from images, and decide '
+                            'where to measure next, across ground rovers, aerial drones, aquatic vehicles and spacecraft. '
+                            'Hands-on work uses real vehicles and their digital twins in the '
                             '<a href="https://dreams-lab.github.io/#assets" target="_blank" rel="noopener">DREAMS Laboratory</a>. '
-                            'Teams finish by testing a change to an autonomous system for space exploration, planetary '
-                            'science or Earth observation. Imitation learning, reinforcement learning, sim-to-real '
-                            'transfer and vision-language-action models are possible Physical AI project topics.'),
-            'quiz_info': 'Try the Space Robotics and AI Proficiency Quiz!'
+                            'A recurring experiment asks whether a policy that learns from its observations can beat a '
+                            'fixed plan on the same budget. Teams finish by making one change to an end-to-end autonomous '
+                            'system and testing it against a baseline.'),
+            'quiz_info': 'Try the Autonomous Space Vehicles and AI Proficiency Quiz!'
         },
         'prerequisites': [
             {'category': 'Mathematics', 'requirement': 'Linear algebra (vectors, matrices, eigenvalues), calculus (derivatives, gradients), and probability theory (Bayes rule, distributions)'},
             {'category': 'Programming', 'requirement': 'Strong Python programming skills with experience in scientific computing libraries (NumPy, SciPy, PyTorch/TensorFlow)'},
             {'category': 'Computer Vision', 'requirement': 'Basic understanding of image processing, feature detection, and geometric transformations'},
             {'category': 'Computing Systems', 'requirement': 'Experience with Linux/Unix systems, version control (Git), and command-line tools'},
-            {'category': 'Recommended', 'requirement': 'Prior exposure to ROS (Robot Operating System)'},
+            {'category': 'Recommended', 'requirement': 'Prior exposure to ROS. A self-paced ROS 2 setup tutorial is posted in week 1.'},
             {'category': 'Required Software', 'requirement': 'Students must have a computer capable of running Linux and processing 3D graphics'}
         ],
         'recommended_papers': {
@@ -1322,7 +1346,7 @@ def get_ses598_course_data():
                     'url': 'https://www.ipb.uni-bonn.de/wp-content/papercite-data/pdf/pan2024tro.pdf'
                 }
             ],
-            'SLAM and Active Perception': [
+            'Active Perception and SLAM': [
                 {
                     'title': 'Structure-Invariant Range-Visual-Inertial Odometry',
                     'authors': 'Alberico, I., Delaune, J., Cioffi, G., Scaramuzza, D.',
@@ -1394,7 +1418,7 @@ def get_ses598_course_data():
                     'url': 'https://iopscience.iop.org/article/10.3847/1538-4357/835/1/96/pdf'
                 }
             ],
-            'Multi-Robot Coordination': [
+            'Multi-Vehicle Coordination': [
                 {
                     'title': 'Distributed exploration in multi-armed bandits',
                     'authors': 'Hillel, E., Karnin, Z.S., Koren, T., Lempel, R., Somekh, O.',
@@ -1514,11 +1538,12 @@ def get_ses598_course_data():
                     'Least squares and maximum likelihood estimation (MLE)',
                     'State space models and linear dynamical systems',
                     'State-estimation with Kalman and particle filters',
-                    'PID control, linear quadratic regulator (LQR), and model predictive control (MPC)',
+                    'PID control, linear quadratic regulator (LQR), and model predictive control (MPC) with quadratic programming',
                     'Entry descent and landing (EDL), guidance navigation and control (GNC), and attitude determination and control system (ADCS)'
                 ],
                 'assignment': ('A1: Build a first-order ROS 2 lawnmower navigator. Document the waypoints, settings '
-                               'and recorded path so the route can be rerun as a baseline (due Jan 26, 2027). '
+                               'and recorded path so the route can be rerun as a baseline, and run a Kalman filter on '
+                               'its tracking data (due Feb 2, 2027). A ROS 2 setup tutorial is posted in week 1. '
                                'Start A2 here: design an LQR controller to balance a cart-pole (due Feb 16, 2027).')
             },
             {
@@ -1529,7 +1554,8 @@ def get_ses598_course_data():
                     'Feature detection and matching',
                     'Epipolar geometry and stereo vision',
                     'Structure from Motion (SfM)',
-                    'Multi-View Stereo (MVS)'
+                    'Multi-View Stereo (MVS)',
+                    'Visual odometry and visual SLAM, introduced in week 5 in preparation for A3'
                 ],
                 'assignment': ('A3: Check frames and calibration, then run ORB-SLAM3 in ROS 2 on a recorded or '
                                'fixed drone trajectory from the Bishop Fault Scarp PX4 simulation. Measure pose '
@@ -1573,38 +1599,36 @@ def get_ses598_course_data():
                     'World models: beliefs about what exists, and since when, kept as evidence in a factor graph; '
                     'contrast with learned video world models',
                     'Exploration with mission operations tools: plain-language requests become typed, checked '
-                    'actions, a person confirms every command, and robot readings are registered back into the world model',
+                    'actions, a person confirms every command, and vehicle readings are registered back into the world model',
                     'Case study - earthquake geology: Virtual Shake Robot and ShakeBot, closing the loop on model '
                     'improvement with cyber-physical twins'
                 ],
                 'assignment': ('Midterm checkpoint: Plan a baseline survey in DeepGIS, fly it in an OpenUAV twin, '
-                               'and compare the robot’s observations with your map prediction. Keep the route, '
-                               'budget and result for the challenge.')
+                               'and compare the vehicle’s observations with your map prediction. Keep the route, '
+                               'budget and result for the challenge. The suggested project list is handed out here.')
             },
             {
                 'week': '10-11 (Mar 23–Apr 1)',
-                'title': 'SLAM and Active Perception',
+                'title': 'Active Perception and SLAM',
                 'topics': [
-                    'Information-theoretic SLAM',
-                    'Active view selection',
-                    'Uncertainty-aware mapping',
-                    'Exploration-exploitation trade-offs',
-                    'Resource-constrained planning'
+                    'Week 10: active view selection, exploration-exploitation trade-offs, resource-constrained planning',
+                    'Week 11: information-theoretic SLAM, uncertainty-aware mapping'
                 ],
-                'assignment': ('Midterm challenge: Now let the robot choose its next view. Compare the result '
-                               'with the checkpoint’s fixed-route baseline under the same budget.')
+                'assignment': ('Midterm challenge (target Mar 25, 2027): Now let the vehicle choose its next view. '
+                               'Compare the result with the checkpoint’s fixed-route baseline under the same budget. '
+                               'Final project proposal: target Apr 1, 2027.')
             },
             {
                 'week': '12-13 (Apr 6–15)',
-                'title': 'Multi-Robot Coordination and Distributed Learning',
+                'title': 'Policy Learning and Multi-Vehicle Coordination',
                 'topics': [
-                    'Distributed bandit algorithms',
-                    'Multi-agent exploration strategies',
-                    'Collaborative information gathering',
-                    'Decentralized decision making',
-                    'Communication-aware sampling'
+                    'Week 12: behavior cloning, policy search and reinforcement learning basics, domain randomization, sim-to-real transfer',
+                    'Week 13: distributed bandits, multi-agent exploration, collaborative information gathering, '
+                    'decentralized decisions, communication-aware sampling'
                 ],
-                'assignment': ('Compare what two robots learn with and without a shared map. Use the result '
+                'assignment': ('A6: Train a small neural-network policy to imitate your A2 LQR controller, with domain '
+                               'randomization, and compare the two on the held-out disturbance from A2 (target Apr 15, 2027). '
+                               'In class: compare what two vehicles learn with and without a shared map. Use the result '
                                'to discuss when sharing an observation is worth the communication cost.')
             },
             {
@@ -1624,23 +1648,26 @@ def get_ses598_course_data():
         'grading': {
             'Assignments': {
                 'percentage': 20,
-                'description': 'Five graded assignments through the semester to reinforce learning concepts and practical skills.'
+                'description': 'Six individual assignments, A1 through A6, weighted equally.'
             },
             'Midterm Project': {
                 'percentage': 20,
-                'description': ('The weeks 8–9 plan/fly/compare checkpoint and the information-driven robot '
+                'description': ('The weeks 8–9 plan/fly/compare checkpoint and the information-driven '
                                 'autonomy challenge are one project. Use the checkpoint as the baseline for '
-                                'your comparison in a digital twin or on a physical robot.')
+                                'your comparison in a digital twin or on a physical vehicle. '
+                                'Each student submits their own report and takes an individual viva voce.')
             },
             'Final Project': {
                 'percentage': 50,
                 'description': ('As a group, implement and document one change to an end-to-end autonomous '
                                 'system. Compare it with a baseline using the same test. Continue the midterm '
-                                'or choose another space exploration, planetary science or Earth observation topic.')
+                                'or choose another space exploration, planetary science or Earth observation topic. '
+                                'Of the 50%, project execution counts 20%, the individual report 15%, the individual '
+                                'viva voce 10% and the presentation 5%.')
             },
             'Class Participation': {
                 'percentage': 10,
-                'description': ('In discussions and group activities, predict what will happen in a weekly '
+                'description': ('Weekly thought experiments and short quizzes. Predict what will happen in a '
                                 'space exploration thought experiment. Use a flight log, image or measurement '
                                 'to revise your prediction or explain why it held.')
             }
@@ -1723,11 +1750,6 @@ def get_ses598_course_data():
         },
         'recommended_books': [
             {
-                'title': 'Probabilistic Robotics',
-                'authors': 'Sebastian Thrun, Wolfram Burgard, Dieter Fox',
-                'description': 'A foundational text on probabilistic approaches to robotics, covering core algorithms for perception, estimation, and planning under uncertainty.'
-            },
-            {
                 'title': 'Optimal State Estimation: Kalman, H Infinity, and Nonlinear Approaches',
                 'authors': 'Dan Simon',
                 'description': 'A comprehensive guide to state estimation techniques with practical applications in navigation and control systems.'
@@ -1758,6 +1780,7 @@ def get_ses598_course_data():
     data['lab_twins'] = LAB_TWINS
     data['worlds_intro'] = WORLDS_INTRO
     data['worlds_later'] = WORLDS_LATER
+    data['projects'] = SUGGESTED_PROJECTS
     data['outcomes_intro'] = OUTCOMES_INTRO
     data['outcomes'] = OUTCOMES
     data['outcomes_careers'] = OUTCOMES_CAREERS
@@ -1766,6 +1789,11 @@ def get_ses598_course_data():
 def ses598_course_view(request):
     """View function for the SES598 course page"""
     return render(request, 'ses598_course.html', {'syllabus': get_ses598_course_data()})
+
+def ses598_syllabus_pdf(request):
+    """Serve the syllabus from the repo, so publishing it needs no collectstatic or nginx change."""
+    path = settings.BASE_DIR / 'course' / 'ses598-2027' / 'SES598_Syllabus_Spring2027.pdf'
+    return FileResponse(open(path, 'rb'), content_type='application/pdf', filename=path.name)
 
 def dreamslab_home_view(request):
     """DREAMS Lab home page"""

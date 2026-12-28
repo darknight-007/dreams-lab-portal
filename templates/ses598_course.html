@@ -222,6 +222,7 @@ p.thread { margin: 0 0 1rem; }
     </ul>
     <div class="description">
       <p>{{ syllabus.course_info.description|safe }}</p>
+      <p><a href="{% url 'ses598_syllabus_pdf' %}" class="more">read the full syllabus (pdf) →</a></p>
     </div>
     <div class="callout">
       <div>
@@ -272,15 +273,17 @@ p.thread { margin: 0 0 1rem; }
       Set aside elevation checkpoints before either flight. Score both maps at those points, including the terrain they missed.
       You can ask a different question in another world; keep the baseline, budget and test explicit.</p>
     <ol class="outcomes">
-      <li><b>A1 · January 26:</b> Submit a rerunnable lawnmower route and its tracking error. Keep it as a fixed survey baseline.</li>
+      <li><b>A1 · February 2:</b> Submit a rerunnable lawnmower route, with a Kalman filter run on its tracking data. Report tracking error and the filter's estimation error against ground truth. Keep the route as a fixed survey baseline.</li>
       <li><b>A2 · February 16:</b> Tune cart-pole LQR. Show the trade-off between tracking error and control effort on a disturbance you did not tune on.</li>
       <li><b>A3 · February 23:</b> Estimate a Bishop flight trajectory with the <a href="https://github.com/darknight-007/ros2_orb_slam3">SES 598 ROS 2 ORB-SLAM3 starter</a>.
         Align frames, timestamps and monocular scale before reporting drift. The 2026 RTAB-Map assignment is a different exercise.</li>
       <li><b>A4 · target March 4:</b> Submit a lunar reconstruction, a held-out view and an example of a region where the model is unreliable.</li>
       <li><b>A5 · target March 18:</b> On archival observations or a map, compare a fixed plan with a policy that updates from observations. Score both on the same withheld data and budget.
         The <a href="https://github.com/darknight-007/dreams-lab-portal/tree/main/course/ses598-2027">offline Python starter</a> uses a synthetic spectrum to demonstrate the protocol; it is not JWST data.</li>
-      <li><b>Midterm · target April 1:</b> Begin in weeks 8–9 with a mission question, metric, budget and replayable baseline. Then compare a changed run. Identify which signals the robot could use and which were reserved for evaluation. This checkpoint and comparison make up one midterm, not an extra assignment.</li>
-      <li><b>Team final · target April 29:</b> Demonstrate and document an end-to-end system. Submit the baseline, the changed run, a held-out condition and instructions to reproduce the comparison. Each teammate explains one technical decision and its limits.</li>
+      <li><b>Midterm · target March 25:</b> Begin in weeks 8–9 with a mission question, metric, budget and replayable baseline. Then compare a changed run. Identify which signals the vehicle could use and which were reserved for evaluation. This checkpoint and comparison make up one midterm, not an extra assignment.</li>
+      <li><b>Final proposal · target April 1:</b> One page from the team: the question, the classical baseline, the one change, the held-out test and who does what. It counts toward project execution.</li>
+      <li><b>A6 · target April 15:</b> Train a small neural-network policy to imitate your A2 LQR controller, with domain randomization. Compare it with the LQR controller on the held-out disturbance from A2.</li>
+      <li><b>Team final · target April 29:</b> Demonstrate and document an end-to-end system. Submit the baseline, the changed run, a held-out condition and instructions to reproduce the comparison. Each student submits an individual report that explains one technical decision and its limits.</li>
     </ol>
     <p>A1–A3 are published due dates. Dates marked “target” are planning dates, not confirmed deadlines.
       The midterm and final may share a mission. A well-tested change that loses to the baseline can earn full credit: the question is what the evidence supports.</p>
@@ -288,11 +291,26 @@ p.thread { margin: 0 0 1rem; }
       <summary>Start without a simulator: read a mission record</summary>
       <p>Open the <a href="https://github.com/DREAMS-lab/digital-twins/tree/main/udrone/experiments/results/interstellar_vision_20261205/episode_04">Kiwanis simulated docking episode</a>.
         Find the requested maneuver and its recorded outcome. Which measurements could the vehicle see? Which would you reserve to grade it?
-        This replay needs no robot or graphics setup.</p>
+        This replay needs no vehicle or graphics setup.</p>
       <p>Then consider a Moonfall transfer with an estimated final position error of 2.4 cm and a 10 cm requirement. Is the estimate alone enough to declare success?
         Make your call before opening the <a href="https://github.com/DREAMS-lab/digital-twins/blob/main/moonfall/POST_DOCK.md">independent measurement and flight verdict</a>.
-        For a two-robot comparison, use <a href="#report-substrate">the Bishop trials (Table V)</a> to distinguish a valid plan from a completed mission.</p>
+        For a two-vehicle comparison, use <a href="#report-substrate">the Bishop trials (Table V)</a> to distinguish a valid plan from a completed mission.</p>
     </details>
+    <h3 class="subhead" id="projects" style="margin-top: 2rem">Suggested physical AI projects</h3>
+    <p>The final project may take up any exploration, planetary science or Earth observation topic. Teams that want a physical AI project can start here.
+      Each has a classical baseline, one change and a held-out test. “None” means no starter code: build the baseline first. Teams may also propose their own.</p>
+    <div class="table-wrap">
+      <table class="syllabus">
+        <thead>
+          <tr><th>Project</th><th>Digital twin</th><th>Classical baseline</th><th>Held-out test</th><th>Starter</th></tr>
+        </thead>
+        <tbody>
+          {% for project in syllabus.projects %}
+          <tr>{% for value in project %}<td>{{ value }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section id="prerequisites">
@@ -426,7 +444,7 @@ p.thread { margin: 0 0 1rem; }
                   <li><a href="#paper-nerf-representing-scenes-as-neural-radiance-fields-for-view-synthesis">NeRF</a></li>
                   <li><a href="#paper-pin-slam-lidar-slam-using-a-point-based-implicit-neural-representation-for-achieving-global-map-consistency">PIN-SLAM</a></li>
                 </ul>
-              {% elif module.title == 'SLAM and Active Perception' %}
+              {% elif module.title == 'Active Perception and SLAM' %}
                 <span class="label">papers</span>
                 <ul>
                   <li><a href="#paper-structure-invariant-range-visual-inertial-odometry">Range-Visual-Inertial Odometry</a></li>
@@ -481,7 +499,7 @@ p.thread { margin: 0 0 1rem; }
                   <li><a href="{% url 'gaussian_processes_buddy' %}">Gaussian Processes Tutorial</a></li>
                   <li><a href="{% url 'sampling_buddy' %}">Information-based Sampling Tutorial</a></li>
                 </ul>
-              {% elif module.title == 'Multi-Robot Coordination and Distributed Learning' %}
+              {% elif module.title == 'Policy Learning and Multi-Vehicle Coordination' %}
                 <span class="label">papers</span>
                 <ul>
                   <li><a href="#paper-distributed-exploration-in-multi-armed-bandits">Distributed Multi-Armed Bandits</a></li>
