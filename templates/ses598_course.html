@@ -217,6 +217,7 @@ p.thread { margin: 0 0 1rem; }
       {% if syllabus.course_info.class_number %}<li><span class="k">class #</span>{{ syllabus.course_info.class_number }}</li>{% endif %}
       <li><span class="k">meets</span>{{ syllabus.course_info.meeting_times }}</li>
       <li><span class="k">where</span>{{ syllabus.course_info.location|safe }}</li>
+      <li><span class="k">online section</span><a href="#online">{{ syllabus.course_info.online_section }}</a></li>
       <li><span class="k">instructor</span><a href="https://search.asu.edu/profile/3327973">{{ syllabus.course_info.instructor }}</a></li>
       <li><span class="k">contact</span>{{ syllabus.course_info.contact }}</li>
     </ul>
@@ -249,6 +250,27 @@ p.thread { margin: 0 0 1rem; }
   </section>
 
   {% endif %}
+  <section id="online">
+    <div class="section-head">
+      <h2>Two ways to take this course</h2>
+      <p class="meta">in person or online</p>
+    </div>
+    <p>The course is taught once, to one combined class. In-person students attend on the Tempe campus. Students in the online graduate certificate in Autonomous Vehicle Engineering, for which this course is an elective, join the same lectures remotely.
+      Both groups do the same assignments, are graded on the same rubric, and earn the same credit.</p>
+    <div class="table-wrap">
+      <table class="syllabus">
+        <thead>
+          <tr><th>Topic</th><th>In-person students</th><th>Online certificate students</th></tr>
+        </thead>
+        <tbody>
+          {% for row in syllabus.ways_to_take %}
+          <tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section id="grading">
     <div class="section-head">
       <h2>Grading</h2>

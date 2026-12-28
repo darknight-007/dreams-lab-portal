@@ -1285,6 +1285,25 @@ SUGGESTED_PROJECTS = [
 ]
 
 
+# In-person and online arrangements: (topic, in-person students, online certificate students). Same table as the syllabus PDF.
+WAYS_TO_TAKE = [
+    ('Lectures', 'Attend in ISTB4 296.', 'Join the live stream, or watch the recording within one week.'),
+    ('Assignments', 'Six assignments, run in digital twins or on a personal computer.',
+     "The same six assignments, done on the student's own computer and in the browser-based digital twins."),
+    ('Vehicle hardware', 'Supervised sessions with lab rovers and drones.',
+     'Hardware sessions are streamed and recorded when possible. All required work can be done in simulation. '
+     'Hardware is not required.'),
+    ('Participation and quizzes', 'Weekly thought experiment and short quizzes, in class.',
+     'The same thought experiment and quizzes, completed on Canvas within one week of the lecture.'),
+    ('Team projects', 'Teams of in-person students, or mixed teams.',
+     'Online-only teams or mixed teams. Team meetings are held by video call.'),
+    ('Final demonstration', 'Live in class in the final week (target April 29).',
+     'Live by video call during class time, or a recorded demonstration with a live question period.'),
+    ('Viva voce', 'In person, with the midterm and final projects.',
+     "By live video call, scheduled around the student's time zone."),
+]
+
+
 def get_ses598_course_data():
     data = {
         'course_info': {
@@ -1295,6 +1314,7 @@ def get_ses598_course_data():
             'meeting_times': 'Tu/Th 10:30-11:45am',
             'class_number': '39591',
             'location': 'ISTB4 296, ASU Tempe campus',
+            'online_section': 'Live stream and recordings; section number to be announced',
             'instructor': 'Dr. Jnaneshwar Das',
             'office_hours': 'TBD',
             'contact': 'jdas5@asu.edu',
@@ -1781,6 +1801,7 @@ def get_ses598_course_data():
     data['worlds_intro'] = WORLDS_INTRO
     data['worlds_later'] = WORLDS_LATER
     data['projects'] = SUGGESTED_PROJECTS
+    data['ways_to_take'] = WAYS_TO_TAKE
     data['outcomes_intro'] = OUTCOMES_INTRO
     data['outcomes'] = OUTCOMES
     data['outcomes_careers'] = OUTCOMES_CAREERS
