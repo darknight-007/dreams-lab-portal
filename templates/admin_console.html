@@ -22,6 +22,7 @@
   .host { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   @media (max-width:800px) { .host { grid-template-columns:1fr; } }
   .k { color:var(--dim); }
+  a { color:var(--acc); }
   svg { display:block; margin-top:4px; }
 </style>
 </head>
@@ -31,6 +32,83 @@
   <span>{{ report.generated_at|default:"no report yet" }} · refreshes every 5 min</span>
 </header>
 <main>
+  {% if report.links %}
+  <h2>On the VPN</h2>
+  <div class="card">
+    {% for link in report.links %}
+    <div><a href="{{ link.href }}">{{ link.title }}</a>{% if link.note %} <span class="dim">· {{ link.note }}</span>{% endif %}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2>Visitors</h2>
+  <div class="card">
+    {% if report.visitors.outside %}
+      <div><b>{{ report.visitors.outside.people }}</b> people in a browser ·
+        <b>{{ report.visitors.outside.visitors }}</b> addresses opened a page ·
+        <b>{{ report.visitors.outside.page_views }}</b> page views</div>
+      <p class="dim">{{ report.visitors.from }} to {{ report.visitors.to }} MST, counted on the hub.
+        A visitor is an address outside the lab that successfully loaded a page.
+        Home and lab machines are separate: {{ report.visitors.lab.page_views }} page views from
+        {{ report.visitors.lab.addresses }} addresses.</p>
+      <table>
+        <tr><th>Day</th><th>Visitors</th><th>Page views</th><th>All requests</th></tr>
+        {% for d in report.visitors.days %}
+        <tr><td>{{ d.day }}</td><td>{{ d.outside_visitors }}</td><td>{{ d.outside_pages }}</td><td>{{ d.requests }}</td></tr>
+        {% endfor %}
+      </table>
+      <table>
+        <tr><th>Page</th><th>Views</th></tr>
+        {% for p in report.visitors.pages %}
+        <tr><td>{{ p.name }}</td><td>{{ p.views }}</td></tr>
+        {% endfor %}
+      </table>
+      <table>
+        <tr><th>Address</th><th></th><th>Client</th><th>Views</th><th>Pages</th><th>Last seen</th></tr>
+        {% for v in report.visitors.addresses %}
+        <tr>
+          <td><code>{{ v.ip }}</code></td>
+          <td>{{ v.who }}</td>
+          <td>{{ v.client }}</td>
+          <td>{{ v.views }}</td>
+          <td>{{ v.pages }}</td>
+          <td class="dim">{{ v.last }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% if report.visitors.lab_addresses %}
+      <p class="dim">From the home and lab networks:</p>
+      <table>
+        <tr><th>Address</th><th></th><th>Client</th><th>Views</th><th>Pages</th><th>Last seen</th></tr>
+        {% for v in report.visitors.lab_addresses %}
+        <tr>
+          <td><code>{{ v.ip }}</code></td>
+          <td>{{ v.who }}</td>
+          <td>{{ v.client }}</td>
+          <td>{{ v.views }}</td>
+          <td>{{ v.pages }}</td>
+          <td class="dim">{{ v.last }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+      <p class="dim">The rest of the log is not people browsing:
+        vehicle poll {{ report.visitors.kinds.api|default:"0" }},
+        static {{ report.visitors.kinds.static|default:"0" }},
+        admin login {{ report.visitors.kinds.admin|default:"0" }},
+        scans {{ report.visitors.kinds.probe|default:"0" }},
+        desktop {{ report.visitors.kinds.desktop|default:"0" }}.
+        Responses toward the public internet: {{ report.visitors.outside.sent_mb }} MB.
+        Crawlers that opened a page: {{ report.visitors.outside.crawlers }}.
+        Other scan addresses: {{ report.visitors.outside.scanners }}.
+        Addresses that only scanned are not listed.</p>
+    {% elif report.visitors.error %}
+      <p class="warn">Visitor log unavailable. {{ report.visitors.error }}</p>
+    {% else %}
+      <p class="dim">No visitor summary yet.</p>
+    {% endif %}
+  </div>
+
   <h2>What the machines are dreaming</h2>
   <div class="card">
     {% if report.dream.text %}
@@ -130,3 +208,4 @@
 </main>
 </body>
 </html>
+
