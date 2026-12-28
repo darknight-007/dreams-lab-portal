@@ -56,6 +56,7 @@ class Spring2027CourseTests(SimpleTestCase):
             "term Spring 2027", "class # 39591", "meets Tu/Th 10:30-11:45am",
             "where ISTB4 296, ASU Tempe campus", "instructor Dr. Jnaneshwar Das",
             "contact jdas5@asu.edu",
+            "online section Live stream and recordings; section number to be announced",
         ])
         self.assertIsNotNone(self.page.find(f".//a[@href='{reverse('ses598_quiz')}']"))
         grades = self.page.findall(".//section[@id='grading']//li")
@@ -64,6 +65,14 @@ class Spring2027CourseTests(SimpleTestCase):
         ])
         midterm, = [li for li in grades if "Midterm" in text(li.find("h4"))]
         self.assertIn("one project", text(midterm))
+
+    def test_online_section(self):
+        section = self.page.find(".//section[@id='online']")
+        self.assertIn("same rubric", text(section))
+        rows = section.findall(".//tbody/tr")
+        self.assertEqual(len(rows), 7)
+        self.assertTrue(all(len(row.findall("td")) == 3 for row in rows))
+        self.assertIsNotNone(self.page.find(".//ul[@class='facts']//a[@href='#online']"))
 
     def test_syllabus_pdf_and_suggested_projects(self):
         path = reverse("ses598_syllabus_pdf")
